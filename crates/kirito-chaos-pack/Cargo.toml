@@ -1,0 +1,17 @@
+[package]
+name = "kirito-chaos-pack"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+description = "Official optional Chaos & Fun Pack addon for Kirito Menu (Plugin SDK v4, zero raw RVAs)."
+keywords = ["directx12", "overlay", "plugin", "sandbox", "chaos"]
+categories = ["games"]
+
+[lib]
+name = "kirito_chaos_pack"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+kirito-plugin-sdk = { path = "../kirito-plugin-sdk" }
