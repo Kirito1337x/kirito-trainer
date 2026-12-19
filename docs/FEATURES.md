@@ -1,0 +1,72 @@
+# Full Feature Reference
+
+## Overlay & Performance
+
+- **Native 1080p / 1440p / 4K / Ultrawide UI (`#57`):** Crisp native-resolution rendering (no blurry upscale) with Modern and Classic themes, SDR/HDR10/scRGB brightness support, and unstretched **1:1 `Full Screen Edge`** layout on `21:9` (`3440x1440`) and `32:9` (`5120x1440` / `7680x2160`) ultrawide monitors (zero horizontal stretching; live toggle between `16:9 Safe Edge` and `Full Screen Edge`).
+- **Human-Curated Classic Menu with Top `Search` & `Favourites`:** Clean, uncluttered top-level navigation with punchy 1–3 word labels — **`Search`** (`[Ctrl+F]` magnifying-glass row) and **`Favourites`** right at the top, followed by **`Player`**, **`Vehicle`**, **`Weapons`**, **`Teleport`**, **`World`**, **`Spooner`**, **`Camera`**, **`Plugins`**, **`Settings`** (`11` rows) — with 3-line word-wrapped description bar enabled on fresh installs, automatic migration of existing `MenuFavourites.tsv` pins, and advanced **Developer Tools** tucked cleanly behind opt-in `[general] developer_mode = true` in `kiritoConfig.ini`.
+- **Offline-only Trainer:** KIRITO TRAINER has no co-op, servers, relays or online updater. `Install-Kirito.cmd` installs the trainer; novelty chaos toys live in the optional MIT **Chaos & Fun Pack** plugin (`addons\kirito_chaos_pack.dll`, OFF by default).
+- **Zero Idle Cost:** Closing the menu drops GPU overhead to zero and frees overlay VRAM after ~10 seconds of idle time; audio opens lazily so there are no startup clicks.
+- **Bundled Portrait Stat Cards:** Ships with **807 offline `320x512` portrait stat cards** (600 vehicles + 207 weapons, contributed by `@NovoLokoLabs`, PR `#10`) installed automatically to `kiritoStuff\Cards\` and enabled by default with clean 1080p/1440p/4K screen bounds and safe list handling (toggle anytime under **Settings -> Show Item Preview PNGs**).
+- **Inline Live Favourites, Reordering & Fast Paging (`#47`, `#57`, `#62`):** Quick-Pin or unpin any option with **`Tab`** (or controller **`Y` / `Triangle`** / **`X` / `Square`**), execute actions, flip toggles (with live ON/OFF status dots), and adjust sliders directly inside **Favourites** without jumping away, keep `[Source]` tags visible on long names, reorder pinned entries directly inside **Favourites** (grab-reorder or Move Up/Down, persisted immediately), and jump ±10 items with **`PgUp` / `PgDn`** on keyboard or shoulder buttons on controller. **Clear All Favourites** sits safely under **Settings** with 2-step inline confirmation on destructive actions, and **Remember Last Page** (`#62`, in **Settings -> Preferences** & **Appearance**) restores your exact submenu and cursor position across close/reopen.
+- **Mod, `version.dll`, Wine/Proton & Launcher Compatibility:** Universal across all DirectX 12 runners (including WinMac / CrossOver Wine / Proton with safe NT HID fallback, zero-alloc/zero-TLS `DllMain` with deferred loader-lock IAT hooking, `WARP` + `System32\d3d12.dll` late-attach inner-swapchain unwrapping for OptiScaler coexistence, and hop-1 DXGI vtable recursion guards for Steam Overlay & Frame Generation) — exports all 17 Windows `System32\version.dll` APIs so Kirito loads cleanly as **`version.dll`** leaving OptiScaler + Streamline FG, ReShade, or DLSS 5 untouched as `dxgi.dll`, or auto-renames OptiScaler to **`OptiScaler.dll`** / chains ReShade via `dxgi_chain.dll`, auto-discovers DirectX 12 runners across `%LOCALAPPDATA%` / `%APPDATA%`, guards launcher `.ps1` scripts with PowerShell 5.1 UTF-8 BOM safety & AST verification, auto-redacts Windows usernames in `kirito_proxy.log`, and runs as `mods\KiritoMenu.dll`, `dxgi-original.dll`, or `plugins\dxgi.dll`.
+
+## Vehicles, Cash & Gameplay
+
+- **Vehicle Mod Shop (`Kirito Customs`), Driving & Persistence (`#51`, `#63`, `#65`, `#77`, `#85`):** Search vehicles by **both** display names and raw lowercase internal model names (e.g., `police`), install mod-shop parts outside garages backed by **`27,400` humanized vehicle mod & slot names** (clean body-kit replacement with zero stacking, safe bitfield preservation, and wrecked/burnt mod filtering), live **Wheel & Trim Accent** painting across all real wheel rim layers (unlocking locked police/tactical kit blocked-mod bits so stock steelies & custom rims visibly recolor and respawn 1:1!), **Auto-Drive to Waypoint & Cruise Mode** (tracks live map waypoints with status readout and automatic disengagement on arrival or vehicle exit), **Manual Transmission** (cars AND motorcycles `M1..M6` with native gearbox min/max gear clamping and zero auto-shift fighting, `]`/`PageUp` Shift Up, `[`/`PageDown` Shift Down, optional **Controller `Hold LB+RB 1s`** toggle switching seamlessly between **`MANUAL SHIFT [LB/RB]`** and **`AUTO / WEAPONS`** with closed-menu `LB`/`L1` weapon-draw masking across XInput/SDL/DualSense/DS4, and a live Speedometer gear pill `G1..G8`/`R` / `M1..M8`/`MR`), **Infinite Nitro / Rocket Boost** (throttle-gated zero-creep exhaust flames & high-speed acceleration without fuel-rate corruption), **Emergency Lights & Siren** (`Vehicle -> Lights & Fuel`), 1-Click Max Out with lowered suspension, real visual **Lowered Stance** (`~13–14 cm` slammed) & exact factory Stock Reset, Infinite Fuel, Enter Nearest RV Interior, custom RGB paint, neon underglow, license plates, glossy retail **Window Tint** (pitch-black Limo to clear restore), tire grip, cosmetic + engine Auto-Repair (fixes mirrors, bumpers, windows, and deformation with zero pristine-car spam), immediately drivable spawned cars with GPS theft alarms disarmed and anti-despawn persistence, 1-click **Claim / Make Vehicle Personal** (with native player ownership) + **Auto-Claim Spawned Vehicles**, and **Saved Vehicles** with full 1:1 preset, color-combo, 2-stroke/custom engine audio, and multi-kit police/emergency build preservation across save/respawn.
+- **4-Account Cash, Phone Banking & Vanilla-Safe Caps (`Player -> Stats, Gym & Cash`, `#79`, `#82`, `#89`, `#90`, `#92`):** Edit **Pocket Cash**, **Checking / Wallet**, **Phone Savings**, and **Safe / Stash Bag** independently for both protagonists with true finite active-protagonist live cap readouts (zero fake `/ Unlim` readouts, strictly respecting vanilla caps whenever **Unlock Cash Caps** is OFF — zero unsolicited cap tampering!), opt-in overflow-safe custom caps (`Unlock Cash Caps` + `Repair Overflowed Cash Caps` backed by 21x master override budget scaling, live inventory table enumeration, and exact 24-leaf vanilla catalog), exact vanilla restoration on `Reset All to Vanilla`, save/reload preservation for over-cap balances, Pocket Cash preservation across model swaps, and 1-click **Unlock Bank Account & Workshops** for both protagonists.
+- **Cameras, Visuals, Startup Pins & HUD (`#45`, `#49`, `#57`, `#59`, `#73`, `#86`):** Built-in First-Person mode with real legs, viewmodels, dedicated **Native First-Person FOV** (`Default` / `45°..115°`, auto-suspending in cutscenes & phone), and **Gamepad First-Person Toggle** (`D-Pad Down + RS`), **First-Person in Vehicle Only** (auto-switches cleanly between driving and on-foot), **Custom 3rd-Person Camera** (native pre-collision orbit hook preventing indoor wall clipping, `Left/Right`, `In/Out`, `Up/Down`, **`Third-Person FOV`**, staying active during regular over-the-shoulder aiming while smoothly auto-pausing `~0.25s` on R3 weapon scopes, ATMs/scripted cams, open phone & cutscenes), **`Settings -> Persistent & Startup`** (`[Persistent]` startup toggle pins!), zero-overhead **Disable Vignette** (dual-bank Gameplay + TimeCycle suppression preserving Bloom), **Disable Lens Flare** (reversible 12-ray starburst suppression), and **Disable Depth of Field (DoF)** PostFX toggles, **Minimap / Radar Zoom** (`0.25x–4.00x`) + **Enhanced Radar**, **Reveal Full Map** (`#45`), **Speedometer In-Vehicle Only**, **Ultrawide Edge** (`16:9 Safe Edge` / `Full Screen Edge`), non-repeating shuffle-bag **Auto Weather Cycle** (`30s–60m`), per-scenario Walk/Armed/Aim/Drive camera offsets and FOV, detached Photo/Drone camera with roll and mouse-look, No-Clip flight (with controller Right-Stick camera rotation), and toggleable vehicle camera auto-center.
+- **Weapons, Loadouts, Animals, World & Optional Chaos & Fun Pack:** Core Trainer focuses on clean, reliable essentials: **Weapons** (`Infinite Ammo`, `No Reload`, `No Recoil`, `Explosive Ammo`, `Rapid Fire`, `Delete Gun`, `Teleport Gun`, `Weapons in Interiors`, `Prevent Shop & Safehouse Lockdown`, `Hide Long Arms on Back`, `All-Weapons Drive-By`, **Saved Weapon Loadouts** under `kiritoStuff\Loadouts\`, **Remove Current Weapon**, and **Remove All Weapons (Incl. Purchased & Trunk)**), **Movement & Survival** (`Noclip`, `No Ragdoll`, `Fast Run`, `Fast Swim`, `Disable Hunger & Tiredness`, `No Gym Workout Cooldown` + `Clear All Workout Cooldowns`), **World** (`Time`, `Weather`, `Traffic & Peds` with `Strip NPCs Gender Filter`, `Cleanup`, experimental Fallen Snow GPU override + Hail, reliable on-foot & in-car ground-snapping **Teleport**), **Rank-Pinned Karma**, **Native Per-Species Animal Combat**, **Recruit Closest NPC as Bodyguard**, and a **6-DOF Object Spooner**. Want novelty toys (`Super Jump`, `Breathe Fire`, `Animal Ride`, `Telekinesis`, `Gravity Gun`, `Portal Gun`, `Vehicle Launch Gun`, `Rope Tether`, `Triggerbot`, `Horn Boost`, `Car Fly`, `World Chaos`, `Riot Mode`, `Rainbomizer`)? Opt into the official MIT **Chaos & Fun Pack** (`addons\kirito_chaos_pack.dll` -> `kiritoStuff\plugins\`) during install or anytime later!
+- **Wardrobe, Body Profiles & Appearance (`#38`, `#44`, `#83`):** Wear NPC appearances while keeping protagonist animations, **Instant Live Hair Color Recolor** across all 322 presets (persisting cleanly across wardrobe compositing), **Front-Facing Wardrobe & Model Preview Camera** (`-180°..+180°` orbit, auto-releases on exit), **Closet-Safe Custom Head & Hair Lock**, unisex Hair Color & Makeup browser filters with live `(N)` counts, **Phone Fitness / Gym App** live sync, **Separate Protagonist Body Profiles** (independent height/physique per character slot), **Head Scale Anti-Shrink Protection** across hats, glasses, and two-handed weapons, **Full Outfit Save & Load** (46+ appearance slots + body/grooming/tattoos), searchable NPCs, walk styles + Combat Walk/Jog/Sprint, gender-filtered wardrobe, full native outfit composition for stripped NPCs with skin-tone matching, tattoo clarity, LOD persistence, and preserved custom protagonist appearance on restore.
+- **Quality of Life:** Unlocking cars protects your personal vehicle's ownership and trunk, and `Tap R3 for Random Voice` is opt-in (OFF by default).
+
+## Controllers & Languages
+
+- **Native Controller Isolation, Keyboard-Only Mode & Passthrough (`#60`):** Works with DualSense (USB & Bluetooth, including hardened closed-to-open combo detection), DualShock 4, XInput, Switch Pro, 8BitDo, GameSir, and Hall-Effect keyboards without DS4Windows. Game input is blocked while the menu is open (or enable **Controller Passthrough While Open** to keep triggers/sticks active), and **Keyboard-Only Mode** (`controller_support = false`) skips all controller/HID hooks and polling completely.
+- **Order-Sensitive Custom Hotkeys & Macro-Pad `keybinds.ini` (`#48`, `#68`):** Rebind the keyboard open key (default `F7`) or controller combo (default `RB + D-Pad Down` / `R1 + D-Pad Down`, or turn controller toggle OFF) in **Settings**. Asymmetric combos respect press order (`RB + D-Pad Left` is distinct from `D-Pad Left + RB`), while symmetric combos (`LB + RB`, `L3 + R3`) work in either order. Drop an optional **`kiritoStuff\keybinds.ini`** (from `keybinds.example.ini`, `0.00 ms` idle when absent, hot-reloaded with `Ctrl + F7`) to bind `CTRL+`/`ALT+`/`SHIFT+` combos, Stream Deck / macro-pad **`F1–F24`** keys, or Numpad keys to 12 built-in quick actions or any `.ms` script (`script:my_macro.ms`).
+- **Embedded Catalog & 8 Complete Languages (`#67`):** External and embedded zlib catalog bundles **`43,752`** curated entries (`27,400` vehicle mods & live hashes, `10,264` wardrobe items incl. Apex & Chase fursuits, `2,714` characters, and `379` stats, enriched with NotHGM's MIT hash database). Switch live under **Settings -> Language** between English (`en-US`), Español (`es-ES`), Français (`fr-FR`), Italiano (`it-IT`), Português BR (`pt-BR`), Русский (`ru-RU`, with native Cyrillic glyph fallback), Türkçe (`tr-TR`), and Simplified Chinese (`zh-CN`) (`5,276` keys × 8 = `42,208` entries, 100% parity).
+
+## Scripts & Plugins
+
+### `.ms` Scripts (No Compiler Needed)
+
+Drop a plain-text `.ms` file into `kiritoStuff\scripts\` (example: `my_script.ms`):
+
+```text
+# My First Script
+notify My Script | Starting!
+god_mode on
+never_wanted on
+set_time 18 30
+repeat 2
+  set_time_scale 0.50
+  wait 500
+  set_time_scale 1.00
+  wait 350
+end
+notify My Script | Done!
+```
+
+Press **`Ctrl + F7`** in-game to hot-reload, then run it from **Main Menu -> Scripts & Macros**.
+
+### Native `.dll` Plugins (`kiritoStuff\plugins\`)
+
+- **Rust (SDK v5 — 100% v1–v4 Backward-Compatible, `#72`):** Use the MIT SDK v5 in [`crates/kirito-plugin-sdk`](../crates/kirito-plugin-sdk) (see [Plugin SDK v5 Reference](PLUGIN_SDK.md), `examples/hello-plugin`, and the official optional `crates/kirito-chaos-pack`): exposes live feature state queries (`109` features via `get_trainer_feature`), lossless 64-bit action dispatch (`42` actions via `invoke_trainer_action_u64`, incl. `change_player_model`), and machine-readable JSON capability discovery (`list_trainer_capabilities`) with documented `STATUS_*` codes and strict zero-cheats gating in `Online Only` mode. Build with `cargo build --release -p hello-plugin` and drop `hello_plugin.dll` into `kiritoStuff\plugins\`.
+- **C / C++:** Export `kirito_plugin_init` (see the copy-paste example in `kiritoStuff\plugins\README.txt`), compile as a 64-bit DLL, and drop it into `kiritoStuff\plugins\`.
+- Hot-reload or unload plugins live from **Main Menu -> Plugins**.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="screenshots/kirito_main.png" width="100%"/></td>
+    <td><img src="screenshots/kirito_vehicle.png" width="100%"/></td>
+  </tr>
+</table>
+
+## More Docs
+
+- [Install Guide](INSTALL.md)
+- [Plugin SDK v5 Reference](PLUGIN_SDK.md)
+- [Troubleshooting Guide](TROUBLESHOOTING.md)
+- [Addons & Customization Guide](ADDONS_AND_CUSTOMIZATION_GUIDE.md)
+- [Known Issues](KNOWN_ISSUES.md)

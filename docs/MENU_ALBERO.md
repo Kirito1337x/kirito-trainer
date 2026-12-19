@@ -1,0 +1,1634 @@
+# Albero del menu KIRITO
+
+Generato dal codice (95 pagine, 2290 voci). Rigenera con:
+
+```powershell
+$env:KIRITO_TREE_PATH = "docs\MENU_ALBERO.md"; cargo test --lib kirito_menu_tree_export -- --ignored
+```
+
+Legenda: ▸ apre un sottomenu · interruttore = ON/OFF · scelta = valore da cambiare con ◂ ▸ · azione = si esegue premendo Invio · info = solo lettura. Le liste lunghe (veicoli, armi, posti…) mostrano solo le prime 25 voci.
+
+- Search — info: [Ctrl+F]
+- **Favourites** ▸
+  - ── *---Pinned Menu Favourites---* ──
+  - No Favourites Pinned Yet — info: 0 Pinned
+- **Player** ▸
+  - ── *---Character & Progression---* ──
+  - **Wardrobe** ▸
+    - ── *---Skins, Animals & Wardrobe---* ──
+    - **Skin Changer** ▸
+      - ── *---Active Player Skin---* ──
+      - WARNING: Do Not Save as NPC — info: Restore Protag First
+      - Active Skin — info: Original Story Character
+      - Front-Facing Preview Camera — interruttore
+      - Become Nearest NPC (Swap Model) — azione
+      - Wear Appearance Mode (Keep Protag Rig) — interruttore
+      - Keep Weapons on Model Change — interruttore
+      - Permanent Skin Override (Cutscenes) — interruttore
+      - Lock Current Skin Permanently — azione
+      - Restore Original Character — azione
+      - Restore Male Lead — azione
+      - Restore Female Lead — azione
+      - **Current Skin Outfits & Clothing** ▸
+        - ── *---Quick Strip & Base Presets---* ──
+        - Strip All Clothes (Player) — azione
+        - Underwear Only Preset (Player) — azione
+        - Restore Pre-Strip / Default Outfit (Player) — azione
+        - Strip Clothes (Nearby World NPCs) — azione
+        - Continuous Strip World NPCs — interruttore
+        - Strip NPCs Gender Filter — scelta ◂ All ▸
+        - ── *---Saved Outfits, Part Saver & Hair---* ──
+        - Front-Facing Preview Camera — interruttore
+        - Lock Custom Hair in Closets — interruttore
+        - **Saved Outfits & Body (0)** ▸
+          - Save Current Outfit + Body... (.json) — azione
+          - Delete Mode (Select To Remove) — interruttore
+          - Keep Protagonist on NPC Outfits — interruttore
+          - ── *---Saved Outfits (0)---* ──
+          - No Saved Outfits Yet — info: Empty
+        - Save Current Outfit + Body... (.json) — azione
+        - **Clothing Part Saver & Transfer** ▸
+          - ── *---Take Nearest NPC Outfit---* ──
+          - Take Nearest NPC's Outfit (Exact 1:1 Swap) — azione
+          - Take Nearest NPC's Full Look (Keep Protag Rig) — azione
+          - Clear Old Clothes on Full Apply — interruttore
+          - ── *---Inspect & Copy Clothes---* ──
+          - Copy My Current Outfit — azione
+          - Inspect Current Ped Clothes — azione
+          - Copy Nearest NPC's Clothes — azione
+          - Copy All Inspected -> Clipboard — azione
+          - Save Clipboard Preset (0)... (.json) — azione
+          - ── *---Apply Cross-Ped Transfer---* ──
+          - Apply Clipboard -> Player (0) — azione
+          - Apply Clipboard -> Nearest NPC (0) — azione
+          - Part Row Click Action — scelta ◂ Copy Single Part ▸
+        - Take Nearest NPC's Outfit (1-Click Exact) — azione
+        - **Clothing, Hair & Accessories (10263)** ▸
+          - ── *---Wardrobe Controls---* ──
+          - Search Hair / Clothing... — azione
+          - Target: Player / Nearest NPC — scelta ◂ Player ▸
+          - Gender Filter — scelta ◂ Auto (Current Ped) ▸
+          - Front-Facing Preview Camera — interruttore
+          - Lock Custom Hair in Closets — interruttore
+          - Stack Mode (Merge Accessories) — interruttore
+          - Hairstyles & Grooming Only — interruttore
+          - Last Equipped Texture / Color Variant — scelta ◂ Equip Item First ▸
+          - ── *---Wardrobe Slot Folders---* ──
+          - Hair — info: 915 >
+          - Beards — info: 142 >
+          - Hats — info: 1229 >
+          - Shades — info: 785 >
+          - Shirts — info: 2549 >
+          - Jackets — info: 588 >
+          - Pants — info: 846 >
+          - Shorts — info: 649 >
+          - Shoes — info: 1478 >
+          - Bags — info: 208 >
+          - Masks — info: 232 >
+          - Watches — info: 141 >
+          - Gloves — info: 74 >
+          - Underwear — info: 427 >
+          - All Items — info: 10263 >
+        - Apply Component Hash / ID... — azione
+        - **Tattoo Studio (1458 Tattoos)** ▸
+          - ── *---Tattoo Target & Atomic Removal---* ──
+          - Target: Nearest Human NPC — interruttore
+          - Remove ALL Tattoos (1-Click Atomic) — azione
+          - Remove Current Zone Tattoos (All) — azione
+          - ── *---Filter & Search---* ──
+          - Anatomical Zone Filter — scelta ◂ All ▸
+          - Search Tattoos... — azione
+          - ── *---Tattoo Catalog (1458 / 1458)---* ──
+          - Arm Upper Left Front Tattoo #01 [Arms & Hands] — azione
+          - Wrist Left Front Tattoo #01 [Arms & Hands] — azione
+          - Wrist Left Front Tattoo #02 [Arms & Hands] — azione
+          - Wrist Left Front Tattoo #03 [Arms & Hands] — azione
+          - Back Center Tattoo #01 [Back] — azione
+          - Back Center Tattoo #02 [Back] — azione
+          - Back Center Tattoo #03 [Back] — azione
+          - Back Center Tattoo #04 [Back] — azione
+          - Back Center Tattoo #05 [Back] — azione
+          - Back Center Tattoo #06 [Back] — azione
+          - Back Center Tattoo #07 [Back] — azione
+          - Back Full Tattoo #01 [Back] — azione
+          - Back Full Tattoo #02 [Back] — azione
+          - Back Full Tattoo #03 [Back] — azione
+          - Back Full Tattoo #04 [Back] — azione
+          - Back Full Tattoo #05 [Back] — azione
+          - Back Full Tattoo #06 [Back] — azione
+          - Back Full Tattoo #07 [Back] — azione
+          - Back Full Tattoo #08 [Back] — azione
+          - Back Full Tattoo #09 [Back] — azione
+          - *… e altre 221 voci simili (lista lunga)*
+        - ── *---Backpacks & Functional Carry Bags---* ──
+        - Equip Functional Backpack — azione
+        - Equip Functional Duffel Bag — azione
+        - Equip Functional Stash Bag — azione
+        - Equip Explosives Carry Bag — azione
+        - Equip Tote Carry Bag — azione
+        - Equip Briefcase — azione
+        - Equip Cooler Box — azione
+        - Equip Supply Crate — azione
+        - Equip Wallet — azione
+        - Remove / Unequip Carry Bag — azione
+        - ── *---Variation Randomizer & Texture Variants---* ──
+        - Cycle Equipped Outfit Textures (Fix Dark Look) — azione
+        - Randomize Equipped Outfit Textures (Bright/Alt) — azione
+        - Randomize Outfit (Full Reroll) — azione
+        - Wardrobe Preset Index — scelta ◂ Preset #0 ▸
+        - ── *---Story Mode Outfits (0)---* ──
+        - *… e altre 5 voci simili (lista lunga)*
+      - ── *---Transformed Attack, Voices & Walk Style---* ──
+      - Attack / Bite Nearest Target — azione
+      - Animal Roar / Warn — azione
+      - Auto-Bind Animal Attack (LMB / R / RT / B) — interruttore
+      - Speak / Bark / Roar Now — azione
+      - Tap R3 for Random Voice (NPC/Animal) — interruttore
+      - Play Random Voice Now — azione
+      - Voice Line Style — scelta ◂ Pain / Grunt (0..13) ▸
+      - Vocalization / Pain Type — scelta ◂ Type 0 / 13 ▸
+      - Movement Animation Style — scelta ◂ Default ▸
+      - ── *---Browse & Swap Playable Skins---* ──
+      - Gender Filter — scelta ◂ All ▸
+      - Protagonist Voice on NPC Swap — interruttore
+      - Search Skins... — azione
+      - Scan Live Playable Ped Skins — azione
+      - Become Skin by Hash / Name... — azione
+    - **Play As Animals** ▸
+      - ── *---Animal Controls & Safeguards---* ──
+      - Active Animal / Skin — info: Original Story Char...
+      - Restore Original Character — azione
+      - Restore Male Lead — azione
+      - Restore Female Lead — azione
+      - Random Fur / Scale Variation — azione
+      - Bite / Charge Nearest Target — azione
+      - Animal Roar / Warn — azione
+      - Auto-Bind Animal Attack (LMB / R / RT / B) — interruttore
+      - Bark / Growl / Roar Now — azione
+      - Tap R3 for Random Voice (NPC/Animal) — interruttore
+      - Play Random Voice Now — azione
+      - Vocalization Type (0..13) — scelta ◂ Type 0 / 13 ▸
+      - Teleport to Deep Ocean Water — azione
+      - Animal Jump (Spacebar / A / Cross) — interruttore
+      - Jump Now — azione
+      - Bird Flight Boost (Spacebar) — interruttore
+      - ── *---Browse Playable Animals---* ──
+      - Search Animals... — azione
+      - Scan Live Animal Models — azione
+    - **Wardrobe & Outfits** ▸ *(già elencato sopra)*
+    - **Tattoo Studio** ▸ *(già elencato sopra)*
+    - **Nightlife & Party** ▸
+      - ── *---Quick Strip & Outfit Actions---* ──
+      - Strip All Clothes (Player) — azione
+      - Restore Pre-Strip / Default Outfit (Player) — azione
+      - Strip Nearby NPCs (One-Shot) — azione
+      - Auto-Strip World NPCs — interruttore
+      - Strip NPCs Gender Filter — scelta ◂ All ▸
+      - Take Nearest NPC's Outfit (1-Click Exact) — azione
+      - Wear Nearest NPC Appearance — azione
+      - Become Nearest NPC (Swap Model) — azione
+      - ── *---Quick Dance & Nightlife Animations---* ──
+      - Animation Target — scelta ◂ Local Player ▸
+      - Stop Animation / Clear Tasks — azione
+      - Twerk Dance (Standing A) — azione
+      - Twerk Dance (Standing B) — azione
+      - Twerk Dance (Standing Base) — azione
+      - Twerk Dance (Railing) — azione
+      - Hip-Hop Dance (Chill) — azione
+      - Hip-Hop Dance (Medium) — azione
+      - Hip-Hop Dance (High Energy) — azione
+      - Hip-Hop Dance (Sexy) — azione
+      - Hip-Hop Dance (Cringe / Awkward) — azione
+      - Hip-Hop Dance (Smoking) — azione
+      - Latin Dance (Low) — azione
+      - Latin Dance (Medium) — azione
+      - Latin Dance (High) — azione
+      - Latin Dance (Sexy) — azione
+      - Latin Dance (Drink in Hand) — azione
+      - ── *---Quick Nightlife & Club Teleports---* ──
+      - ── *---Quick Featured Characters (Spawn / Become)---* ──
+      - *… e altre 17 voci simili (lista lunga)*
+    - Randomize Wardrobe — azione
+    - Fresh Face — azione
+  - **Body & Stats** ▸
+    - ── *---Body, Progression & Unlocks---* ──
+    - **Body, Fat & Muscle Presets** ▸
+      - ── *---Fat, Muscle & Height---* ──
+      - Body Fat (Skinny..Heavy) — scelta ◂ +0.00 ▸
+      - Body Muscle (Lean..Jacked) — scelta ◂ +0.00 ▸
+      - Muscle Definition (Abs/Flex) — scelta ◂ 0.00 ▸
+      - Body Height / Scale — scelta ◂ 1.00x ▸
+      - Lock Fat/Muscle Across Outfits — interruttore
+      - Active Body Profile — info: Protagonist A
+      - Separate Protagonist Body Profiles — interruttore
+      - Re-Apply Active Body Profile Now — azione
+      - ── *---Quick Physique Presets---* ──
+      - Preset: Slim / Lean — azione
+      - Preset: Athletic / Fit — azione
+      - Preset: Shredded / Ripped — azione
+      - Preset: Bodybuilder / Strong — azione
+      - Preset: Heavy / Stocky — azione
+      - Preset: Powerlifter / Broad — azione
+      - Reset Body to Default — azione
+      - Restore Vanilla Body from Stats — azione
+      - ── *---Body Build Presets (0-15)---* ──
+      - Engine Body Preset — scelta ◂ Build #0 / 16 ▸
+    - **Relationship & Criminal Profile** ▸
+      - ── *---Relationship Status---* ──
+      - Live Relationship — info: Pending Refresh
+      - Relationship Status Mode — scelta ◂ 2/4 (Steady) ▸
+      - Relationship Score Override — scelta ◂ Auto (Tier Midpoint) ▸
+      - Lock Relationship Status — interruttore
+      - ── *---Karma / Temperament ("Irredeemable" Status)---* ──
+      - Live Karma / Temperament — info: Pending Refresh
+      - Pin Karma to Selected Level — interruttore
+      - Pinned Karma Rank / Score — scelta ◂ Neutral (0) ▸
+      - Pin Current Live Karma — azione
+      - Clear Irredeemable (Reset +25 Clean) — azione
+      - Set Irredeemable (Tier 0) — azione
+      - Profile Target — scelta ◂ Active Protagonist ▸
+      - Karma / Temperament Preset — scelta ◂ 3: Hardened (HUD 3) ▸
+      - Karma / Temperament Raw Score — scelta ◂ +0 ▸
+      - Lock Karma / Profile — interruttore
+      - ── *---Criminal Record & Partner Stats---* ──
+      - Live Record Stats — info: Crim 0 | Rel 0
+      - Reset Criminal Record & Heat Stats — azione
+      - Browse Criminal Stats — azione
+      - Browse Relationship Stats — azione
+      - Refresh Live Relationship & Profile — azione
+    - Unlock Bank & Workshops — azione
+    - Refresh Live Stats (0) — azione
+    - **Browse Live Stats (0)** ▸
+      - Search Live Engine Stats... — azione
+      - Stat Category Filter — scelta ◂ All ▸
+      - Edit Increment Step — scelta ◂ +/- 1 ▸
+      - Refresh Live CStatMap — azione
+      - Dump Live Stats to TSV — azione
+      - ── *---Live Stats (0 / 0 Shown)---* ──
+      - No Stats Found — info: Scan First
+    - ── *---Body Morphs & Fitness---* ──
+    - **Granular Body Morphs (27 Sliders)** ▸
+      - ── *---Granular Body Proportion Controls---* ──
+      - Target: Nearest Human NPC — interruttore
+      - Body Region Filter — scelta ◂ All ▸
+      - Extended Overdrive Range (-1.5..+2.0) — interruttore
+      - Reset All Body Morphs (0.0) — azione
+      - Active Morph Overrides — info: 0 locked | 0 applied
+      - ── *---Body Morph Sliders (27 / 27)---* ──
+      - Breasts Size [Bust / Chest] — scelta ◂ +0.00 ▸
+      - Cleavage [Bust / Chest] — scelta ◂ +0.00 ▸
+      - Buttocks Size [Glutes / Buttocks] — scelta ◂ +0.00 ▸
+      - Buttocks Weight [Glutes / Buttocks] — scelta ◂ +0.00 ▸
+      - Buttocks Muscle [Glutes / Buttocks] — scelta ◂ +0.00 ▸
+      - Hips Width [Hips & Waist] — scelta ◂ +0.00 ▸
+      - Hips Muscle [Hips & Waist] — scelta ◂ +0.00 ▸
+      - Waist / Love Handles [Hips & Waist] — scelta ◂ +0.00 ▸
+      - Waist / Obliques [Hips & Waist] — scelta ◂ +0.00 ▸
+      - Belly / Stomach Size [Belly & Torso] — scelta ◂ +0.00 ▸
+      - Abs / Core Muscle [Belly & Torso] — scelta ◂ +0.00 ▸
+      - Chest Weight [Bust / Chest] — scelta ◂ +0.00 ▸
+      - Chest / Pecs Muscle [Bust / Chest] — scelta ◂ +0.00 ▸
+      - Back Weight [Back & Shoulders] — scelta ◂ +0.00 ▸
+      - Back / Lats Muscle [Back & Shoulders] — scelta ◂ +0.00 ▸
+      - Shoulders Width [Back & Shoulders] — scelta ◂ +0.00 ▸
+      - Shoulders / Delts [Back & Shoulders] — scelta ◂ +0.00 ▸
+      - Neck Thickness [Neck] — scelta ◂ +0.00 ▸
+      - Neck / Traps Muscle [Neck] — scelta ◂ +0.00 ▸
+      - Upper Arms Weight [Arms] — scelta ◂ +0.00 ▸
+      - *… e altre 7 voci simili (lista lunga)*
+    - Metabolic Rate / Body Weight — scelta ◂ Balanced (0) ▸
+    - Gym Fat / Weight Level — scelta ◂ Lv. 3 / 5 ▸
+    - Gym Muscle / Strength Level — scelta ◂ Lv. 2 / 5 ▸
+    - Gym Cardio Level — scelta ◂ Lv. 2 / 5 ▸
+    - Gym Focus Level — scelta ◂ Lv. 2 / 5 ▸
+    - Max All Gym Stats (Lv. 5) — azione
+    - No Gym Workout Cooldown — interruttore
+    - Clear All Workout Cooldowns — azione
+    - ── *---Direct RPG Attribute Ranks (Lv. 0-10)---* ──
+    - Attr: Strength (Gym / Melee) — scelta ◂ Lv. 5 / 10 ▸
+    - Attr: Grit (Toughness) — scelta ◂ Lv. 5 / 10 ▸
+    - Attr: Instinct (Aim / Reflex) — scelta ◂ Lv. 5 / 10 ▸
+    - Attr: Max Health Rank — scelta ◂ Lv. 5 / 10 ▸
+    - Attr: Max Stamina Rank — scelta ◂ Lv. 5 / 10 ▸
+    - Attr: Focus / Special Rank — scelta ◂ Lv. 5 / 10 ▸
+    - Max All RPG Attributes (Lv. 10) — azione
+    - Repair Combat Focus — azione
+    - Character Height (cm) — scelta ◂ Default ▸
+    - Official Body Shape Preset — scelta ◂ 02: Regular (Default) ▸
+    - ── *---Relationship Status---* ──
+    - Live Relationship — info: Pending Refresh
+    - Relationship Status Mode — scelta ◂ 2/4 (Steady) ▸
+    - Relationship Score Override — scelta ◂ Auto (Tier Midpoint) ▸
+    - Lock Relationship Status — interruttore
+    - ── *---Karma / Temperament ("Irredeemable" Status)---* ──
+    - Live Karma / Temperament — info: Pending Refresh
+    - *… e altre 11 voci simili (lista lunga)*
+  - **Cash & Bank** ▸
+    - ── *---Live Story Mode Balances---* ──
+    - Pocket Cash — info: $0
+    - Checking (BuckMe) — info: $0
+    - Phone Savings — info: $0
+    - Safe / Stash Bag — info: $0
+    - Total Net Cash — info: $0
+    - Refresh Balances — azione
+    - Unlock Bank & Workshops — azione
+    - Lock Wallet (Pocket Cash) — interruttore
+    - Lock BuckMe (Checking) — interruttore
+    - Lock Cash — interruttore
+    - Free Purchases — interruttore
+    - Unlock Cash Caps (Spendable) — interruttore
+    - Cash Cap Limit — scelta ◂ $25,000,000 ▸
+    - Set Custom Cash Cap... — azione
+    - Phone Savings Cap — scelta ◂ Follow Cash Cap ▸
+    - Set Custom Savings Cap... — azione
+    - Repair Overflowed Cash Caps — azione
+    - ── *---Add Cash---* ──
+    - Cash Account — scelta ◂ Pocket Cash ▸
+    - Add $1,000 (Pocket Cash) — azione
+    - Add $10,000 (Pocket Cash) — azione
+    - Add $100,000 (Pocket Cash) — azione
+    - Add $1,000,000 (Pocket Cash) — azione
+    - Add $10,000,000 (Pocket Cash) — azione
+    - Set Exact Cash... (Pocket Cash) — azione
+    - ── *---Remove Cash---* ──
+    - Remove $1,000 (Pocket Cash) — azione
+    - *… e altre 6 voci simili (lista lunga)*
+  - **Inventory (241)** ▸
+    - ── *---Quick Packs & Controls---* ──
+    - Give Buffs & Meds Pack — azione
+    - Give Tools & Heist Gear Kit — azione
+    - ── *---Backpacks & Functional Carry Bags---* ──
+    - Equip Functional Backpack — azione
+    - Equip Functional Duffel Bag — azione
+    - Equip Functional Stash Bag — azione
+    - Equip Explosives Carry Bag — azione
+    - Equip Tote Carry Bag — azione
+    - Equip Briefcase — azione
+    - Equip Cooler Box — azione
+    - Equip Supply Crate — azione
+    - Equip Wallet — azione
+    - Remove / Unequip Carry Bag — azione
+    - ── *---All Inventory Items---* ──
+    - Give All in Category (All, x1) — azione
+    - Item Category — scelta ◂ All ▸
+    - Grant Quantity — scelta ◂ x1 ▸
+    - Search Inventory Items... — azione
+    - ── *---Items (241 / 241)---* ──
+    - Adrenaline — azione
+    - Ammo Pack — azione
+    - Explosives Pack — azione
+    - First Aid Kit — azione
+    - Pure Manifestick — azione
+    - Trauma Kit — azione
+    - Veterinary Pills — azione
+    - Vitality Manifestick — azione
+    - CBD Soda — azione
+    - *… e altre 232 voci simili (lista lunga)*
+  - **Health & Proofs** ▸
+    - ── *---Health, Cores & Proofs---* ──
+    - **Damage Proofs** ▸
+      - All-Proof God Mode — interruttore
+      - ── *---Individual Damage Proofs---* ──
+      - Bullet Proof — interruttore
+      - Fire Proof — interruttore
+      - Collision Proof — interruttore
+      - Melee Proof — interruttore
+      - Explosion Proof — interruttore
+      - Projectile Proof — interruttore
+    - Refill All Cores — azione
+    - Infinite Cores — interruttore
+    - Partner God Mode — interruttore
+    - Disable Hunger & Tiredness — interruttore
+    - Keep Dirt & Blood — interruttore
+    - Clean Blood & Dirt — azione
+    - Clear Bounty & Heat — azione
+    - Infinite Focus — interruttore
+    - CCTV Stealth Shield — interruttore
+    - No Civilian Panic — interruttore
+    - ── *---Combat & Realism---* ──
+    - No Witnesses — interruttore
+    - One-Shot Enemies — interruttore
+    - Never Drown — interruttore
+    - Bulletproof in Cars — interruttore
+    - Keep Engine On — interruttore
+    - No Auto-Holster — interruttore
+    - No Melee Knockout — interruttore
+    - Never Lose Hat — interruttore
+    - Force Stealth Stance — interruttore
+  - **Animations** ▸
+    - ── *---Full In-Game Animation Player---* ──
+    - **Animation Player (141 Clips)** ▸
+      - ── *---Playback Controls---* ──
+      - Search Animations... — azione
+      - Animation Category — scelta ◂ All ▸
+      - Loop Animation — interruttore
+      - Upper-Body Only (Walk While Animating) — interruttore
+      - Hold Last Frame — interruttore
+      - Target Ped — scelta ◂ Player ▸
+      - Stop Animation (Graceful) — azione
+      - Stop Animation (Instant Snap) — azione
+      - ── *---Clips (141 / 141 | Played: 0)---* ──
+      - Twerk Dance (Standing A) — azione
+      - Twerk Dance (Standing B) — azione
+      - Twerk Dance (Standing Base) — azione
+      - Twerk Dance (Railing) — azione
+      - Hip-Hop Dance (Chill) — azione
+      - Hip-Hop Dance (Medium) — azione
+      - Hip-Hop Dance (High Energy) — azione
+      - Hip-Hop Dance (Sexy) — azione
+      - Hip-Hop Dance (Cringe / Awkward) — azione
+      - Hip-Hop Dance (Smoking) — azione
+      - Latin Dance (Low) — azione
+      - Latin Dance (Medium) — azione
+      - Latin Dance (High) — azione
+      - Latin Dance (Sexy) — azione
+      - Latin Dance (Drink in Hand) — azione
+      - Techno / Rave (Hands in Air) — azione
+      - Techno / Rave (Max Energy) — azione
+      - *… e altre 124 voci simili (lista lunga)*
+    - **Walk & Movement Styles** ▸
+      - ── *---Combat Locomotion & Quick Actions---* ──
+      - Combat Walk / Jog / Sprint (Action Mode) — interruttore
+      - Reset Walk Style to Default (Vanilla) — azione
+      - Copy Walk Style from Nearest NPC — azione
+      - Scan All NPC Walk Styles — azione
+      - Search Walk Styles... — azione
+      - ── *---Sub-Motion Style (Within Archetype)---* ──
+      - Sub-Motion Style (Within Archetype) — scelta ◂ Default ▸
+      - Show Full Jog/Sprint Styles Only — interruttore
+      - ── *---Named Human NPC Walk Styles (0 Shown)---* ──
+      - Scanning Live Human Walk Styles... — info: Click Scan
+    - Movement Animation Style — scelta ◂ Default ▸
+    - Attack / Bite Nearest Target (NPC/Animal) — azione
+    - Speak / Bark / Roar Now — azione
+    - ── *---World Scenarios & Emotes---* ──
+    - Use Nearest World Scenario — azione
+    - Hands Up / Surrender — azione
+    - Hold Crouch -> Prone (Commando) — interruttore
+    - Alert / Guard Stance — azione
+    - Crouch Stance — azione
+    - Go Prone (Commando Crawl) — azione
+    - Cover / Rest (Kneel-Sit) — azione
+    - Cower / Take Cover — azione
+    - Play Dead / Ragdoll Drop — azione
+    - Clear Tasks / Stand Up — azione
+    - ── *---Tactical Ped Actions---* ──
+    - Restrain / Handcuff Nearest Ped — azione
+    - Unrestrain / Free Nearest Ped — azione
+    - Body Carry Nearest Ped — interruttore
+    - Carry Dismembered Corpses — interruttore
+    - Unlock Nearby Corpse Carry — azione
+  - **Peds & Bodyguards** ▸
+    - **Skin Changer** ▸ *(già elencato sopra)*
+    - **NPC Weapons** ▸
+      - ── *---World NPC Weapon Assignment---* ──
+      - Selected NPC Weapon — scelta ◂ Default Firearm ▸
+      - Target Search Radius — scelta ◂ 45 m ▸
+      - Assign Selected Weapon -> Nearest NPC — azione
+      - Arm Nearby NPCs (Selected Weapon) — azione
+      - Disarm Nearest NPC — azione
+      - Disarm Nearby NPCs — azione
+      - ── *---Safety & Telemetry---* ──
+      - NPCs Armed / Disarmed — info: +0 / -0
+      - Rescan Live Weapons Catalog — azione
+    - ── *---Nearest NPC Quick Actions---* ──
+    - Become Nearest NPC — azione
+    - Copy Nearest NPC Outfit — azione
+    - Recruit Closest NPC as Bodyguard — azione
+    - Arm Nearest NPC — azione
+    - ── *---Armed Squad & Combat AI---* ──
+    - Active Defenders — info: 0
+    - Active Attackers — info: 0
+    - Spawn Role — scelta ◂ Armed Defender ▸
+    - Squad Firearm — scelta ◂ Default Firearm ▸
+    - Defender Invincibility — interruttore
+    - Bodyguards Follow Player — interruttore
+    - Bodyguard Accuracy — scelta ◂ Default (Vanilla) ▸
+    - Bodyguard Engagement Range — scelta ◂ Default (65m) ▸
+    - Bodyguard Car Sidearm — scelta ◂ Auto (Keep Primary) ▸
+    - Summon Armed Bodyguard — azione
+    - Summon Armed Attacking Hitman — azione
+    - Spawn Bodyguard Escort Car — azione
+    - ── *---Wave Survival Arena---* ──
+    - Wave Survival Status — info: Idle
+    - Start Wave Survival Arena — azione
+    - Summon Pet Companion — azione
+    - Board Nearest Train — azione
+    - Spawn 3v3 Shootout — azione
+    - ── *---Squad Orders & Cleanup---* ──
+    - Order: Attack Nearest Threat — azione
+    - Order: Regroup & Follow Me — azione
+    - Order: Hold & Guard Position — azione
+    - Order: Hands Up (Surrender) — azione
+    - ── *---Ped Model Catalog---* ──
+    - *… e altre 6 voci simili (lista lunga)*
+  - **Movement** ▸
+    - ── *---Movement & Physics---* ──
+    - Fast Run — interruttore
+    - Fast Swim — interruttore
+    - No Ragdoll — interruttore
+    - Unflinchable — interruttore
+    - Drunk Mode — interruttore
+    - Auto-Clean — interruttore
+    - No Slow-Mo Cams — interruttore
+    - ── *---Recovery & Utility---* ──
+    - Unstick Player — azione
+    - Disable Hunger & Tiredness — interruttore
+    - Clear Fatigue — azione
+    - Fresh Face — azione
+    - Use Scenario — azione
+    - Force Ragdoll — azione
+    - Fix World Prompts — azione
+    - Max All Stats — azione
+  - ── *---Core Player Options---* ──
+  - Heal & Refill — azione
+  - God Mode — interruttore
+  - Infinite Stamina — interruttore
+  - Never Wanted — interruttore
+  - Wanted Level — scelta ◂ 0 / 6 ▸
+  - Lock Wanted Level — interruttore
+  - Always Unidentified (Hollow White Stars) — interruttore
+  - Wipe Heat — azione
+  - Police Response Delay — scelta ◂ Vanilla ▸
+  - Invisibility — interruttore
+  - Ignored By Everyone — interruttore
+- **Vehicle** ▸
+  - **Spawner** ▸
+    - Search All Vehicles... — azione
+    - Register / Claim Current Car — azione
+    - Spawn by Model Name... — azione
+    - Scan Live Vehicles — azione
+    - ── *---Vehicle Classes---* ──
+    - Super — info: 1 >
+    - Sports — info: 2 >
+    - Sports Classics — info: 2 >
+    - Muscle — info: 2 >
+    - Emergency / Police — info: 1 >
+    - Helicopters — info: 1 >
+    - Boats — info: 1 >
+    - All Vehicles — info: 10 >
+    - ── *---Spawn Settings---* ──
+    - Spawn Inside Vehicle — interruttore
+    - Keep Previous Spawned Cars — interruttore
+    - Auto-Claim Spawned Vehicles — interruttore
+    - Live 3D Ghost Preview (Hover) — interruttore
+    - Snap Vehicle Thumbnail (PNG) — azione
+  - **Customs** ▸
+    - ── *---Body Mods & Garage Submenus---* ──
+    - **Apex Customs Parts (0 Slots)** ▸
+      - ── *---Customs Quick Actions---* ──
+      - Scan Current Vehicle Mod Slots (0 Found) — azione
+      - Show Hidden / All Mod Categories — interruttore
+      - Apply Hidden Vehicle Mod by Hash (0x...) — azione
+      - Remove Vehicle Mod by Hash (0x...) — azione
+      - 1-Click Max Out Vehicle (LSC Full Upgrade) — azione
+      - Reset Vehicle to Stock — azione
+      - Instant Wash Vehicle (Native) — azione
+      - Headlights (Native) — interruttore
+      - High Beams — interruttore
+      - ── *---Window Tint Presets---* ──
+      - Window Tint: None (0%) — azione
+      - Window Tint: Light Smoke (30%) — azione
+      - Window Tint: Dark Smoke (55%) — azione
+      - Window Tint: Limo (90%) — azione
+      - Window Tint: Pure Black (100%) — azione
+      - ── *---Live Vehicle Mod Categories (0 Slots | 0 Applied)---* ──
+      - No Vehicle Mod Slots Scanned — info: Enter Car & Scan
+    - **Extras (1-13) & Neon Tubes** ▸
+      - ── *---Per-Channel Underglow Neon---* ──
+      - Neon Left Channel — interruttore
+      - Neon Right Channel — interruttore
+      - Neon Front Channel — interruttore
+      - Neon Back Channel — interruttore
+      - ── *---Audio & Roof / Trim Extras---* ──
+      - Subwoofer System — interruttore
+      - Vehicle Extra #1 — interruttore
+      - Vehicle Extra #2 — interruttore
+      - Vehicle Extra #3 — interruttore
+      - Vehicle Extra #4 — interruttore
+      - Vehicle Extra #5 — interruttore
+      - Vehicle Extra #6 — interruttore
+      - Vehicle Extra #7 — interruttore
+      - Vehicle Extra #8 — interruttore
+      - Vehicle Extra #9 — interruttore
+      - Vehicle Extra #10 — interruttore
+      - Vehicle Extra #11 — interruttore
+      - Vehicle Extra #12 — interruttore
+      - Vehicle Extra #13 — interruttore
+    - **Lights & Fuel** ▸
+      - ── *---Fuel & Wash---* ──
+      - Fuel Tank — info: Ready (Refill to Read)
+      - Refill Fuel (100%) — azione
+      - Infinite Fuel — interruttore
+      - Fuel Burn Rate — scelta ◂ 1.0x ▸
+      - Super Wash — azione
+      - ── *---Braking & Downforce---* ──
+      - Super Brake (X) — interruttore
+      - Sticky Tires — interruttore
+      - Instant Full Stop — azione
+      - ── *---Headlights, Siren & Lighting---* ──
+      - Headlights Override — interruttore
+      - High Beams Override — interruttore
+      - Aux / Interior Lights — interruttore
+      - Emergency Lights & Siren — interruttore
+      - Headlight Brightness — scelta ◂ 1.0x ▸
+      - Light Channel Mode — scelta ◂ Mode #0 ▸
+      - ── *---Hardware Performance Mods---* ──
+      - Turbo Tuning — interruttore
+      - Nitrous System — interruttore
+      - Subwoofer System — interruttore
+      - Xenon Headlights — interruttore
+      - Hydraulics Kit — interruttore
+      - Fire Retardant — interruttore
+    - **Advanced Tuning & Paint IDs** ▸
+      - ── *---Numeric Mod / Extra & Handling IDs---* ──
+      - Livery ID (0-255) — scelta ◂ #0 ▸
+      - Driving Style / Handling ID (0-32) — scelta ◂ Style #0 ▸
+      - Bitfield 1 Mod/Extra Slot (0-31) — scelta ◂ Slot #1 [OFF] ▸
+      - Enable Bitfield 1 Slot #1 — interruttore
+      - Bitfield 2 Mod/Extra Slot (0-31) — scelta ◂ Slot #24 [OFF] ▸
+      - Enable Bitfield 2 Slot #24 — interruttore
+      - Tire Compound / Grip Preset — scelta ◂ 0: Sport ▸
+      - ── *---Named Classic Paint Slots (0-159)---* ──
+      - Primary Paint (Main Body) — scelta ◂ #0 Metallic Black ▸
+      - Secondary Paint (Roof / Trim) — scelta ◂ #0 Metallic Black ▸
+      - Pearlescent Sheen (Sunlight) — scelta ◂ #0 Metallic Black ▸
+      - Wheel & Trim Accent Paint — scelta ◂ #0 Metallic Black ▸
+      - Window Tint ID (0-5) — scelta ◂ 0: Stock / Clear ▸
+      - Neon Tube: Left — interruttore
+      - Neon Tube: Right — interruttore
+      - Neon Tube: Front — interruttore
+      - Neon Tube: Back — interruttore
+      - ── *---Performance, Grip & Downforce---* ──
+      - Bulletproof Tires — interruttore
+      - Drift / Low-Grip Tires — interruttore
+      - Engine Power Multiplier — scelta ◂ 1.00x ▸
+      - Heavy Vehicle / Increased Mass — scelta ◂ Off (1x) ▸
+      - Tire Grip Multiplier — scelta ◂ 1.00x ▸
+      - Vehicle Downforce / Gravity — scelta ◂ Earth (9.8) ▸
+      - Paint Gloss / Wetness — scelta ◂ 50% ▸
+      - Dirt / Mud Level — scelta ◂ 0% ▸
+    - Max Upgrade & Repair (All) — azione
+    - Max Performance Only — azione
+    - Randomize Current Vehicle (Mods+Paint) — azione
+    - Fix & Wash Vehicle — azione
+    - Vehicle Invincibility — interruttore
+    - ── *---Paint Jobs & Respray (160 Named Paints)---* ──
+    - Primary Paint (Main Body) — scelta ◂ #0 Metallic Black ▸
+    - Secondary Paint (Roof / Trim) — scelta ◂ #0 Metallic Black ▸
+    - Pearlescent Sheen (Sunlight) — scelta ◂ #0 Metallic Black ▸
+    - Wheel & Trim Accent Paint — scelta ◂ #0 Metallic Black ▸
+    - Paint Gloss / Clearcoat — scelta ◂ 50% ▸
+    - Body Livery / Decal Index — scelta ◂ Livery #0 ▸
+    - Rainbow Paint Mode — interruttore
+    - Custom Primary Red — scelta ◂ 0 ▸
+    - Custom Primary Green — scelta ◂ 210 ▸
+    - Custom Primary Blue — scelta ◂ 255 ▸
+    - Custom Secondary Red — scelta ◂ 255 ▸
+    - Custom Secondary Green — scelta ◂ 68 ▸
+    - Custom Secondary Blue — scelta ◂ 168 ▸
+    - ── *---Performance Upgrades---* ──
+    - Turbo Tuning — interruttore
+    - Nitrous System — interruttore
+    - Hydraulics Kit — interruttore
+    - Subwoofer Audio — interruttore
+    - Xenon Headlights — interruttore
+    - Engine Power Multiplier — scelta ◂ 1.00x ▸
+    - Handling / Driving Style — scelta ◂ Style #0 ▸
+    - ── *---Wheels & Tires---* ──
+    - ── *---Lights & Underglow Neon---* ──
+    - ── *---License Plate, Windows & Appearance---* ──
+    - **Vehicle Doors, Hood & Trunk** ▸
+      - Open All Doors — azione
+      - Shut All Doors — azione
+      - Pop / Detach All Doors — azione
+      - Latch Open Hood / Roof — azione
+      - Latch Open Trunk / Tailgate — azione
+      - ── *---Individual Doors---* ──
+      - Open Front Left (Driver) — azione
+      - Shut Front Left (Driver) — azione
+      - Open Front Right (Passenger) — azione
+      - Shut Front Right (Passenger) — azione
+      - Open Rear Left — azione
+      - Shut Rear Left — azione
+      - Open Rear Right — azione
+      - Shut Rear Right — azione
+      - Open Hood / Bonnet — azione
+      - Shut Hood / Bonnet — azione
+      - Open Trunk / Boot — azione
+      - Shut Trunk / Boot — azione
+    - ── *---Quick Paint & Neon Swatches---* ──
+    - ── *---Primary RGB Swatches---* ──
+    - ── *---Secondary RGB Swatches---* ──
+    - *… e altre 60 voci simili (lista lunga)*
+  - **Saved Vehicles** ▸
+    - Save Current Vehicle Build... (.json) — azione
+    - Shareable Build Folder — info: kiritoStuff\Vehicles\*.json
+    - Delete Mode (Select To Remove) — interruttore
+    - ── *---Saved Rides (0)---* ──
+    - No Saved Rides Yet — info: Empty
+  - **Handling** ▸
+    - ── *---Speed, Handling & Grip---* ──
+    - Engine Power — scelta ◂ 1.00x ▸
+    - Heavy Vehicle / Increased Mass — scelta ◂ Off (1x) ▸
+    - Max Speed — scelta ◂ 90 m/s ▸
+    - Stance / Slam — scelta ◂ +0.00 m ▸
+    - Bulletproof Tires — interruttore
+    - Drift Tires — interruttore
+    - Tire Grip — scelta ◂ 1.00x ▸
+    - Infinite Nitro — interruttore
+    - Hydraulics — interruttore
+    - ── *---State & Visuals---* ──
+    - Auto-Repair — interruttore
+    - Auto-Flip — interruttore
+    - Invisible Vehicle — interruttore
+    - Freeze Vehicle — interruttore
+    - Rainbow Paint — interruttore
+    - Rainbow Neon — interruttore
+  - **Driving Aids** ▸
+    - ── *---Auto-Drive---* ──
+    - Auto-Drive Status — info: Idle
+    - Drive to Waypoint — azione
+    - Scenic Cruise — azione
+    - Stop Auto-Drive — azione
+    - Auto-Drive Speed — scelta ◂ 28 m/s ▸
+    - Driving Style — scelta ◂ Normal Cruise ▸
+    - Cruise Hold (RT) — interruttore
+    - ── *---Manual Gearbox---* ──
+    - Manual Gearbox — interruttore
+    - Controller Hold LB+RB Toggle — interruttore
+    - Current Gear — info: Auto (Enter Car)
+    - Shift Up (] / PgUp) — azione
+    - Shift Down ([ / PgDn) — azione
+    - ── *---Camera & Speedometer---* ──
+    - No Cam Auto-Center — interruttore
+    - Speedometer HUD — interruttore
+    - Speedometer Unit — scelta ◂ MPH ▸
+    - Speedo In-Car Only — interruttore
+    - Show Speedometer in 1P Driving — interruttore
+  - **Ownership & Fuel** ▸
+    - ── *---Access & Keyless Unlock---* ──
+    - Warp to Last Car — azione
+    - Steal Nearest Car — azione
+    - Unlock All Cars — interruttore
+    - Hotwire Nearest Car — azione
+    - Grant Key Cloner — azione
+    - Lock / Unlock Car — interruttore
+    - ── *---Trackers & Personal Vehicle---* ──
+    - Auto-Strip Trackers — interruttore
+    - Disable Tracker — azione
+    - Register / Claim Current Car — azione
+    - Auto-Claim Spawns — interruttore
+    - ── *---Engine, Radio & Interiors---* ──
+    - Toggle Engine — azione
+    - Engine Power — interruttore
+    - Engine Health — interruttore
+    - Mute Radio — interruttore
+    - Enter RV Interior — azione
+  - ── *---Quick Actions---* ──
+  - Fix & Clean — azione
+  - Flip Upright — azione
+  - Register / Claim Current Car — azione
+  - God Mode — interruttore
+  - Infinite Fuel — interruttore
+  - Seatbelt — interruttore
+  - Delete Vehicle — azione
+- **Weapons** ▸
+  - **Weapon Locker** ▸
+    - Search All Weapons... — azione
+    - Scan Live Weapon Catalog — azione
+    - Assign Selected -> Nearest NPC — azione
+  - **Ammo & Loadout** ▸
+    - ── *---Saved & Quick Loadouts---* ──
+    - **Saved Loadouts (0)** ▸
+      - ── *---Named Weapon Loadouts (JSON)---* ──
+      - Save Current Weapon Loadout... — azione
+      - Refresh Saved Loadouts — azione
+      - Delete Mode (Select To Remove) — interruttore
+      - ── *---Saved Weapon Loadouts (0)---* ──
+      - No Saved Weapon Loadouts Yet — info: 0 Saved
+    - Instant Refill Ammo — azione
+    - Unlock All Weapons in Trunk / Stash — azione
+    - Pull Trunk Weapons to Hand — azione
+    - ── *---Themed Loadout Presets---* ──
+    - Street Brawler — azione
+    - Tactical SWAT — azione
+    - Heavy Assault — azione
+    - Stealth Assassin — azione
+    - Chaos Explosives — azione
+    - Classic Sidearm — azione
+    - ── *---Quick Slot---* ──
+    - Save Quick Loadout — azione
+    - Equip Quick Loadout (0) — azione
+  - **Attachments & Wear (0)** ▸
+    - ── *---Maintenance, Wear & Ammo---* ──
+    - No Weapon Degradation — interruttore
+    - Clean Active Weapon (0% Wear) — azione
+    - Weapon Soot Wear — scelta ◂ 0% ▸
+    - Weapon Dirt / Mud Wear — scelta ◂ 0% ▸
+    - Weapon Rust Wear — scelta ◂ 0% ▸
+    - Weapon Flashlight / Laser — interruttore
+    - Cycle Active Ammo Variant — azione
+    - ── *---Optics & 3D Attachments---* ──
+    - Scan Live Weapon Attachments — azione
+    - ── *---Discovered Attachments (0)---* ──
+    - No Attachments Scanned Yet — info: Scan Above
+  - **Combat Mods** ▸
+    - ── *---Special Ammo & Utility Guns---* ──
+    - Explosive Ammo — interruttore
+    - Fire Ammo — interruttore
+    - Teleport Gun — interruttore
+    - Delete Gun — interruttore
+    - Rapid Fire Speed — scelta ◂ 4.0x ▸
+    - Fast Reloads — interruttore
+    - Rapid-Fire Trigger — interruttore
+    - Rapid-Fire Rate — scelta ◂ 12 Hz ▸
+    - ── *---Aim, Rules & Gore---* ──
+    - Soft-Lock Aimbot — interruttore
+    - Tranquilizer Rounds — interruttore
+    - Hurt Protected NPCs — interruttore
+    - Prevent Shop & Safehouse Lockdown — interruttore
+    - All-Weapons Drive-By — interruttore
+    - Hide Long Arms on Back — interruttore
+    - Multi-Dismemberment — interruttore
+    - Dismemberment Mode — scelta ◂ All Weapons ▸
+    - Custom Reticle — scelta ◂ Off ▸
+    - ── *---Inventory Cleanup---* ──
+    - Remove Current Weapon — azione
+    - Remove All Weapons (Incl. Purchased) — azione
+  - ── *---Core Weapon Cheats---* ──
+  - Balanced Loadout — azione
+  - Refill All Ammo — azione
+  - Infinite Ammo — interruttore
+  - No Reload — interruttore
+  - No Recoil — interruttore
+  - Rapid Fire — interruttore
+  - One-Hit Kill — interruttore
+  - Damage Multiplier — scelta ◂ 1.0x ▸
+  - Weapons in Interiors — interruttore
+- **Teleport** ▸
+  - ── *---Waypoints & Warp---* ──
+  - Teleport To Waypoint [F6] — azione
+  - Auto-Teleport To Waypoint — interruttore
+  - **Waypoint Manager [Shift+F6]** ▸
+    - Active Waypoint — info: None
+    - Teleport To Waypoint [F6] — azione
+    - Auto-Teleport To Waypoint — interruttore
+    - F6 / Shift+F6 Hotkeys — interruttore
+    - Waypoint Teleport Hotkey — scelta ◂ F6 (Default) ▸
+    - Auto-Pilot: Drive To Waypoint — azione
+    - ── *---Drop / Plot Waypoint---* ──
+    - Drop Waypoint By X, Y... — azione
+    - Drop Waypoint Ahead (+120m) — azione
+    - Drop Waypoint Ahead (+500m) — azione
+    - **Drop Waypoint At Landmark (35)** ▸
+      - Coastal Harbor Pier — azione
+      - Oceanfront Boardwalk — azione
+      - Downtown Financial Plaza — azione
+      - South Bay Marina — azione
+      - Metro International Runway — azione
+      - East Coast Causeway — azione
+      - Northern Bay Overpass — azione
+      - Palm Strip Boulevard — azione
+      - Harbor Container Terminal — azione
+      - Westside Industrial Yard — azione
+      - Wetlands Airboat Dock — azione
+      - Cypress Marsh Overlook — azione
+      - Central Agricultural Basin — azione
+      - North Ridge National Park — azione
+      - Alpine Summit Lookout — azione
+      - Pine Valley Airstrip — azione
+      - Coral Archipelago Bridge — azione
+      - Southern Lighthouse Point — azione
+      - Lagoon Boat Launch — azione
+      - Metro Racing Speedway — azione
+      - Sunset Beach Promenade — azione
+      - Midtown Neon District — azione
+      - Riverfront Amphitheater — azione
+      - Eastside Cargo Docks — azione
+      - Regional Correctional Facility — azione
+      - *… e altre 10 voci simili (lista lunga)*
+    - **Drop Waypoint At Favourite** ▸
+      - Oceanfront Beach Sunset Spot — azione
+    - ── *---Manage Pin---* ──
+    - Save Active Waypoint To Favourites... — azione
+    - Clear Active Waypoint — azione
+  - Nearest Map POI — azione
+  - Forward (+5m) — azione
+  - Into Nearest Car — azione
+  - ── *---Locations & Saved Spots---* ──
+  - **World Landmarks (152)** ▸
+    - ── *---World POI Folders---* ──
+    - Gyms & Fitness — info: 4 >
+    - Vehicle Fences & Chop Shops — info: 10 >
+    - Customs & Mod Shops — info: 17 >
+    - Nightlife & Strip Clubs — info: 11 >
+    - Safehouses & Motels — info: 18 >
+    - Scenic Views & Rooftops — info: 14 >
+    - Airports & Aviation — info: 8 >
+    - Military & Law Enforcement — info: 13 >
+    - Islands & Yachts — info: 12 >
+    - Gun Stores & Ranges — info: 12 >
+    - Landmarks & Secrets — info: 33 >
+    - All Landmarks — info: 152 >
+  - **Saved Spots (0)** ▸
+    - Save Current Spot... (teleports.json) — azione
+    - Delete Bookmark Mode — interruttore
+    - ── *---Custom Bookmarks (0)---* ──
+    - No Custom Bookmarks Yet — info: Empty
+    - ── *---World Atlas (152 / 152)---* ──
+    - Atlas Category — scelta ◂ All ▸
+    - Dynamix Fitness — azione
+    - Venus Fitness — azione
+    - Ajax Gym — azione
+    - Zenith — azione
+    - Slator Towing (Chop Shop) — azione
+    - Waste Services (Vehicle Fence) — azione
+    - Leonida Auto World — azione
+    - Watkins Auto Parts — azione
+    - Brian's Marina — azione
+    - Buddy's Auto Scrap — azione
+    - Wyman's Auto Salvage — azione
+    - Andrews Antiques (Fence) — azione
+    - Tropik Haze (Fence) — azione
+    - Hoopla Construction (Fence) — azione
+    - Rideout Customs — azione
+    - Vice Vinyl — azione
+    - Stockyard Speedshop — azione
+    - Vice Auto Customs — azione
+    - Lowballers Customs — azione
+    - Euroform Automotive — azione
+    - Two Wheel Fury Motorsports — azione
+    - *… e altre 131 voci simili (lista lunga)*
+  - **Custom Coordinates** ▸
+    - Grab Live Player XYZ — azione
+    - Input X, Y, Z... — azione
+    - X — scelta ◂ -2353.7 ▸
+    - Y — scelta ◂ -5527.4 ▸
+    - Z — scelta ◂ 6.4 ▸
+    - Teleport to Coords — azione
+    - Save To Favourites... — azione
+  - **Legacy Favourites** ▸
+    - Save Named Spot... — azione
+    - Quick Save Current XYZ — azione
+    - ── *---Saved Locations---* ──
+    - Oceanfront Beach Sunset Spot — azione
+  - ── *---HUD---* ──
+  - Display Coords — interruttore
+- **World** ▸
+  - **Time** ▸
+    - ── *---World Clock---* ──
+    - Hour — scelta ◂ 16 ▸
+    - Minute — scelta ◂ 20 ▸
+    - Pause Clock — interruttore
+    - Sync With System — interruttore
+    - Day Cycle Speed — scelta ◂ Normal (5s/min) ▸
+    - ── *---Quick Time Presets---* ──
+    - Morning (07:00) — azione
+    - Noon (12:00) — azione
+    - Sunset (19:00) — azione
+    - Midnight (00:00) — azione
+    - ── *---Time Scale (Slow-Mo / Fast-Mo)---* ──
+    - World Time Scale — scelta ◂ 1.00x (Live 1.00x) ▸
+    - 0.25x Bullet Time — azione
+    - 0.50x Cinematic Slow-Mo — azione
+    - 1.00x Normal Speed (Reset) — azione
+    - 1.50x Fast-Mo — azione
+    - 2.00x Turbo Speed — azione
+    - Disable Cinematic Slow-Mo Cams — interruttore
+    - ── *---Game Speed---* ──
+    - Game Speed — scelta ◂ 1.00x ▸
+    - Bullet Time On Aim — interruttore
+    - Bullet Time Scale — scelta ◂ 0.35x ▸
+    - Reset Game Speed — azione
+    - ── *---Clock HUD---* ──
+    - Display Clock — interruttore
+    - 24-Hour Format — interruttore
+  - **Weather** ▸
+    - ── *---Ground Snow & Physics---* ──
+    - Enable Ground Snow & Physics — azione
+    - Clear Ground Snow — azione
+    - Ground Snow Coverage — scelta ◂ 0% ▸
+    - ── *---Weather Controls---* ──
+    - Weather — scelta ◂ Weather #0 ▸
+    - Lock Weather — interruttore
+    - Cycle Weather — azione
+    - Auto Weather Cycle — interruttore
+    - Auto Weather Interval — scelta ◂ 5m ▸
+    - Weather / Wind Intensity — scelta ◂ 0.50x ▸
+    - Custom Wind Speed — scelta ◂ Off (Default) ▸
+    - Wind Direction — scelta ◂ Auto (Default) ▸
+    - Full Random Weather & Wind — azione
+    - ── *---Sky & Atmosphere Color---* ──
+    - Custom Sky Color (Reversible) — interruttore
+    - Sky Color Preset — scelta ◂ Synthwave Pink ▸
+    - Sky Red (R) — scelta ◂ 255 ▸
+    - Sky Green (G) — scelta ◂ 42 ▸
+    - Sky Blue (B) — scelta ◂ 160 ▸
+    - Randomize Sky Color — azione
+    - Rescan Weathers (0) — azione
+    - ── *---Mood Presets---* ──
+    - Cool Cinematic (Default) — interruttore
+    - Golden Sunset — interruttore
+    - Metro Neon Night — interruttore
+    - Extra Sunny Tropical Noon — interruttore
+    - Hurricane Overcast — interruttore
+    - Coastal Morning Fog — interruttore
+    - ── *---Ambient GI & SSAO---* ──
+    - **Ambient Sky Tint** ▸
+      - Red — scelta ◂ 214 ▸
+      - Green — scelta ◂ 230 ▸
+      - Blue — scelta ◂ 255 ▸
+      - ── *---Presets---* ──
+      - Electric Cyan — interruttore
+      - Vice Hot Pink — interruttore
+      - Sunset Neon — interruttore
+      - Engine Blue — interruttore
+      - Mint Green — interruttore
+      - Neon Lime — interruttore
+      - Golden Yellow — interruttore
+      - Crimson Red — interruttore
+      - Royal Purple — interruttore
+      - Pure White — interruttore
+      - Obsidian Black — interruttore
+      - Cool Sky — interruttore
+      - Warm Daylight — interruttore
+    - *… e altre 8 voci simili (lista lunga)*
+  - **Traffic & Peds** ▸
+    - ── *---Crowds & NPCs---* ──
+    - Ghost Town (No NPCs) — interruttore
+    - Ped Density — scelta ◂ 1.00x ▸
+    - Low Ped Density (0.15x) — interruttore
+    - NPC Health — scelta ◂ 1.0x ▸
+    - Strip Nearby NPCs — azione
+    - Auto-Strip NPCs — interruttore
+    - Strip NPCs Gender Filter — scelta ◂ All ▸
+    - ── *---Street Traffic---* ──
+    - Empty Roads (No Traffic) — interruttore
+    - Traffic Density — scelta ◂ 1.00x ▸
+    - Low Traffic (0.15x) — interruttore
+    - ── *---Draw Distance / LOD---* ──
+    - World LOD Scale — scelta ◂ 1.00x ▸
+    - LOD: 0.25x Performance — azione
+    - LOD: 0.50x Low — azione
+    - LOD: 1.00x Default — azione
+    - LOD: 1.75x High — azione
+    - LOD: 2.50x Ultra — azione
+    - EMP Blackout — interruttore
+  - **Cleanup** ▸
+    - ── *---Clear Area---* ──
+    - Clear Entire Area (All) — azione
+    - Clear Nearby Vehicles (80m) — azione
+    - Clear Nearby Peds (80m) — azione
+    - Clear Nearby Props (50m) — azione
+    - ── *---Freeze / Unfreeze Nearby---* ──
+    - Freeze Nearby Vehicles (60m) — azione
+    - Unfreeze Nearby Vehicles (60m) — azione
+    - Freeze Nearby Peds (60m) — azione
+    - Unfreeze Nearby Peds (60m) — azione
+    - ── *---World Reset & Recovery---* ──
+    - Fix / Re-Enable World Prompts — azione
+    - Enter Nearest RV Interior — azione
+    - Pause All Cheats — interruttore
+    - Reset Everything to Default (Vanilla) — azione
+  - **Water Level** ▸
+    - ── *---Global Sea Level---* ──
+    - Sea Level Offset (m) — scelta ◂ +0.0 m ▸
+    - Ocean Wave / Sea State — scelta ◂ Default (-1) ▸
+    - Reset Normal Water & Sea Level — azione
+    - ── *---Flood & Drain Presets---* ──
+    - Normal Sea Level (0 m) — azione
+    - Ankle Flood (+3 m) — azione
+    - Street Flood (+8 m) — azione
+    - Rooftop Flood (+25 m) — azione
+    - Atlantis Deep Flood (+60 m) — azione
+    - Drain Ocean (-50 m) — azione
+  - **Missions (145)** ▸
+    - ── *---Active Mission Controls (Live Pause Channel)---* ──
+    - Skip Current Mission Stage / Checkpoint — azione
+    - Restart Current Mission Stage — azione
+    - Restart Current Mission — azione
+    - Quit Active Mission (Clean Exit) — azione
+    - ── *---Live Mission Control (Async)---* ──
+    - Mission Status — info: Idle
+    - Launch Next Shuffled Mission (Bag: 145/145) — azione
+    - Abort / Exit Active Mission Replay — azione
+    - Refresh Mission Status — azione
+    - ── *---Filter & Search---* ──
+    - Chapter Filter — scelta ◂ All ▸
+    - Search Missions... — azione
+    - ── *---Missions (145 / 145)---* ──
+    - [Chapter 1] Prologue — azione
+    - [Chapter 1] Gone Fishing — azione
+    - [Chapter 1] Gear Up — info: Free-Roam
+    - [Chapter 1] Just a Scratch — info: Free-Roam
+    - [Chapter 1] Lab Fees — azione
+    - [Chapter 1] Unwanted Attention — azione
+    - [Chapter 1] Hey Arnold! — azione
+    - [Chapter 1] Pipework — azione
+    - [Chapter 1] Feng Shui — azione
+    - [Chapter 1] Coming Home — azione
+    - [Chapter 1] Buck Me — azione
+    - [Chapter 1] Clean Up After Donnie — azione
+    - [Chapter 1] Down to Earth — azione
+    - [Chapter 1] Clear Skies — azione
+    - [Chapter 1] Day Release — azione
+    - *… e altre 130 voci simili (lista lunga)*
+  - ── *---World Actions---* ──
+  - Reveal Full Map — interruttore
+  - Reset Map Fog — azione
+  - Unlock Nearby Doors — azione
+  - Auto-Unlock Doors — interruttore
+  - Freeze World — interruttore
+- **Camera** ▸
+  - ── *---Camera & Display---* ──
+  - **First-Person** ▸
+    - ── *---First-Person Mode---* ──
+    - Active First-Person Mode — scelta ◂ Off ▸
+    - True First-Person (Real Body) — interruttore
+    - Native First-Person FOV — scelta ◂ Default ▸
+    - Gamepad First-Person Toggle — interruttore
+    - First-Person in Vehicle Only — interruttore
+    - First-Person Mode — interruttore
+    - **First-Person Profiles (X/Y/Z & FOV)** ▸
+      - ── *---Per-Scenario First-Person Profiles---* ──
+      - Live Active Scenario — info: Walking
+      - Profile Mode — scelta ◂ Native FP ▸
+      - Scenario — scelta ◂ Walking ▸
+      - Camera X Offset (Left / Right) — scelta ◂ +0.00 m ▸
+      - Camera Y Offset (Fwd / Back) — scelta ◂ +0.00 m ▸
+      - Camera Z Offset (Up / Down) — scelta ◂ +0.00 m ▸
+      - Scenario Vertical FOV — scelta ◂ Default ▸
+      - Transition Blend Speed — scelta ◂ 10 ▸
+      - Copy Scenario to All 4 Scenarios — azione
+      - Reset Mode Profiles to Default — azione
+      - ── *---Vehicle Braking & Accel Shift---* ──
+      - Vehicle Braking / Accel Camera Shift — interruttore
+      - Braking Forward Shift — scelta ◂ +0.22 m ▸
+      - Acceleration Camera Shift — scelta ◂ +0.14 m ▸
+      - Shift Smoothness / Damping — scelta ◂ 1.00x ▸
+      - Apply Shift in 3rd-Person Driving Too — interruttore
+      - Preset: Forward Surge (Brake+Accel) — azione
+      - Preset: Realistic G-Force (Fwd / Back) — azione
+    - First-Person FOV — scelta ◂ 82 deg ▸
+    - Vehicle FP View — scelta ◂ Driver Seat ▸
+    - FP Eye Height — scelta ◂ +0.66 m ▸
+    - FP Forward Offset — scelta ◂ +0.14 m ▸
+    - First-Person Body Mode — scelta ◂ Head Only (Real Body) ▸
+    - Show Speedometer in 1P Driving — interruttore
+    - Reset First-Person Settings — azione
+    - ── *---Vehicle Braking & Accel Camera Shift---* ──
+    - Vehicle Braking / Accel Camera Shift — interruttore
+    - Braking Forward Shift — scelta ◂ +0.22 m ▸
+    - Acceleration Camera Shift — scelta ◂ +0.14 m ▸
+    - Shift Smoothness / Damping — scelta ◂ 1.00x ▸
+    - Apply Shift in 3rd-Person Driving Too — interruttore
+    - Preset: Forward Surge (Brake+Accel) — azione
+    - Preset: Realistic G-Force (Fwd / Back) — azione
+  - **FreeCam** ▸
+    - ── *---Classic Cinematic Free Cam---* ──
+    - Cinematic Free Cam [F9] — interruttore
+    - Teleport Player to Camera [T] — azione
+    - Auto-Hide HUD & Menu in Free Cam — interruttore
+    - Camera Fly Speed — scelta ◂ 1.00x ▸
+    - Camera FOV — scelta ◂ Default (Unlocked) ▸
+    - Q/E Up & Down (Classic Kirito) — interruttore
+    - Free Cam Hotkey — scelta ◂ F9 ▸
+    - F9 Keybind Mode — scelta ◂ Object Spooner (Classic F9) ▸
+    - Free Cam Controller Combo — scelta ◂ Off ▸
+    - ── *---Photo Mode, No-Clip & Controls---* ──
+    - Photo Mode FreeCam — interruttore
+    - FreeCam (No-Clip Flight) — interruttore
+    - FreeCam Mouse-Look — interruttore
+    - FreeCam Mouse Sensitivity — scelta ◂ 1.0x ▸
+    - Freeze World (Mannequin Photo Mode) — interruttore
+    - **FreeCam Keybinds** ▸
+      - ── *---Enter=Capture Key | Left/Right=Cycle---* ──
+      - Move Forward — scelta ◂ W ▸
+      - Move Backward — scelta ◂ S ▸
+      - Strafe Left — scelta ◂ A ▸
+      - Strafe Right — scelta ◂ D ▸
+      - Move Up (Ascend) — scelta ◂ Space ▸
+      - Move Down (Descend) — scelta ◂ Ctrl ▸
+      - Turbo Boost (4x) — scelta ◂ Shift ▸
+      - Slow Precision Key (0.22x) — scelta ◂ Ctrl ▸
+      - Free Cam Hotkey — scelta ◂ F9 ▸
+      - No-Clip Quick Toggle — scelta ◂ None ▸
+      - ── *---Instant Keyboard Presets---* ──
+      - Preset: WASD (QWERTY) — azione
+      - Preset: ZQSD (AZERTY) — azione
+      - Preset: WASD + E / Q Vertical — azione
+      - Preset: Arrows + PgUp / PgDn — azione
+      - Preset: Numpad Flight — azione
+      - Reset FreeCam Keybinds — azione
+    - ── *---Cinema Roll, FOV & Auto-Center---* ──
+    - Camera Roll (Dutch Tilt) — scelta ◂ +0 deg ▸
+    - Reset Camera Roll (0 deg) — azione
+    - Reset Default Camera FOV — azione
+    - No Vehicle Camera Auto-Center — interruttore
+  - **Dolly Cam** ▸
+    - ── *---Multi-Point Keyframe Dolly Cam---* ──
+    - Dolly Path Status — info: 0 Keyframes | Ready
+    - Add Camera Keyframe (Current View) — azione
+    - Play Smooth Dolly Path — interruttore
+    - Dolly Segment Duration — scelta ◂ 3.0 s ▸
+    - Loop Dolly Path — interruttore
+    - Stop & Clear All Keyframes — azione
+  - **Visual Filters** ▸
+    - Night Vision — interruttore
+    - Thermal Vision — interruttore
+    - Live Camera FOV — scelta ◂ Default ▸
+    - World LOD Scale — scelta ◂ 1.00x ▸
+    - Disable Vignette — interruttore
+    - Disable Depth of Field (DoF) — interruttore
+    - Disable Lens Flare — interruttore
+    - Disable AFK Camera — interruttore
+    - ── *---D3D12 HLSL Color Grading---* ──
+    - Filter Intensity — scelta ◂ 75% ▸
+    - Exposure (EV) — scelta ◂ +0.00 ▸
+    - Contrast — scelta ◂ 1.00x ▸
+    - Saturation — scelta ◂ 1.00x ▸
+    - Reset Color Grading — azione
+    - ── *---HLSL Vision Shaders---* ──
+    - None (Stock) — interruttore
+    - Night Vision (NVG) — interruttore
+    - FLIR Thermal Vision — interruttore
+    - 80s Neon — interruttore
+    - Metro Golden Hour — interruttore
+    - Neon Noir (B&W) — interruttore
+    - Cyberpunk Magenta — interruttore
+    - EMP Darken — interruttore
+    - Drunk Warp — interruttore
+  - **HUD** ▸
+    - Display FPS Counter — interruttore
+    - Show FPS & Stats Bar — interruttore
+    - Host PerfMon — scelta ◂ Default ▸
+    - Display Clock — interruttore
+    - Analogue Clock Face — interruttore
+    - Digital Speedometer — interruttore
+    - Speedometer Unit — scelta ◂ MPH ▸
+    - Speedometer In-Vehicle Only — interruttore
+    - Show Speedometer in 1P Driving — interruttore
+    - Compass Heading — interruttore
+    - Display Coords (XYZH) — interruttore
+    - Expanded / Big Minimap — interruttore
+    - Minimap / Radar Zoom — scelta ◂ 1.00x ▸
+    - Cinematic Bars (2.39:1) — interruttore
+    - Custom Crosshair — scelta ◂ Off ▸
+    - Feed Notifications — interruttore
+    - Startup Welcome Toast — interruttore
+    - Instructional Buttons — interruttore
+    - Show Description Bar — interruttore
+  - **Mouse & Aim** ▸
+    - ── *---PC Keyboard & Mouse---* ──
+    - PC Mouse-Look Mode — interruttore
+    - Mouse Sensitivity — scelta ◂ 1.00 ▸
+    - Mouse Deadzone Lift — scelta ◂ 0.22 ▸
+    - Invert Mouse Y-Axis — interruttore
+    - ── *---Input Assists---* ──
+    - Auto-Sprint Hold — interruttore
+    - Disable Controller Rumble — interruttore
+    - Test Controller Rumble — azione
+  - ── *---Quick Toggles---* ──
+  - True First-Person — interruttore
+  - Photo Mode — interruttore
+  - Noclip Flight — interruttore
+  - Disable Vignette — interruttore
+  - Disable DoF — interruttore
+  - Disable Lens Flare — interruttore
+  - Disable AFK Camera — interruttore
+  - World Time Scale — scelta ◂ 1.00x (Live 1.00x) ▸
+  - ── *---Custom 3rd-Person Camera---* ──
+  - Custom 3rd-Person Camera — interruttore
+  - Auto-Pause on Aim / Scope & ATM — interruttore
+  - Offset Left / Right (X) — scelta ◂ +0.00 m ▸
+  - Offset In / Out (Y) — scelta ◂ +0.00 m ▸
+  - Offset Up / Down (Z) — scelta ◂ +0.00 m ▸
+  - Third-Person FOV — scelta ◂ Default ▸
+  - Reset 3rd-Person Camera — azione
+- **Settings** ▸
+  - **Controls** ▸
+    - ── *---Open Hotkey & Controller---* ──
+    - Open Keybind — scelta ◂ F7 (Default) ▸
+    - Waypoint Hotkey — scelta ◂ F6 (Default) ▸
+    - Free Cam / Spooner Hotkey — scelta ◂ F9 ▸
+    - Free Cam Controller Combo — scelta ◂ Off ▸
+    - Controller Open Combo — interruttore
+    - Controller Open Preset — scelta ◂ RB + D-Pad Down ▸
+    - Rebind Controller Open Combo... — info: RB + D-Pad Down
+    - Controller Prompts — scelta ◂ Auto ▸
+    - ── *---Input & Navigation---* ──
+    - Block ALL Game Input While Menu Open — interruttore
+    - Controller Support (Restart) — interruttore
+    - Controller Passthrough While Open — interruttore
+    - Mouse Support — interruttore
+    - Quick Hotkeys (Alt+H/B/V/T) — interruttore
+    - Reorder Favourites Mode — interruttore
+    - ── *---Custom Bindings---* ──
+    - **FreeCam Keybinds** ▸ *(già elencato sopra)*
+    - **Custom Keybinds** ▸
+      - ── *---Enter=Press Any Key | Esc=Clear---* ──
+      - Ragdoll / Trip — scelta ◂ None ▸
+      - No-Clip / FreeCam — scelta ◂ None ▸
+      - God Mode — scelta ◂ None ▸
+      - TP to Waypoint — scelta ◂ None ▸
+      - Repair Vehicle — scelta ◂ None ▸
+      - Clean Player — scelta ◂ None ▸
+      - Clear Wanted — scelta ◂ None ▸
+      - Super Jump — scelta ◂ None ▸
+      - Telekinesis — scelta ◂ None ▸
+      - Spawn Last Vehicle — scelta ◂ None ▸
+      - ── *---keybinds.ini (Any Menu Action)---* ──
+      - keybinds.ini Status — info: None Loaded
+      - Reload keybinds.ini — azione
+      - Create Sample keybinds.ini — azione
+      - ── *---Reset---* ──
+      - Clear All Custom Keybinds — azione
+  - **Themes** ▸
+    - Save Current Theme As... (.ini) — azione
+    - ── *---KIRITO Themes---* ──
+    - KIRITO Violet — interruttore
+    - Sakura Bloom — interruttore
+    - Crimson Ronin — interruttore
+    - Neon Tokyo — interruttore
+    - Frost Blade — interruttore
+    - Jade Dragon — interruttore
+    - Golden Shogun — interruttore
+    - Raiden Storm — interruttore
+    - Autumn Leaves — interruttore
+    - Shadow Ninja — interruttore
+    - Abyss Tide — interruttore
+  - **Appearance** ▸
+    - ── *---Theme, Colours & Fonts---* ──
+    - **Menu Colours** ▸
+      - **Title Box** ▸
+        - Red — scelta ◂ 11 ▸
+        - Green — scelta ◂ 11 ▸
+        - Blue — scelta ◂ 16 ▸
+        - Opacity — scelta ◂ 250 ▸
+        - ── *---Presets---* ──
+        - Electric Cyan — interruttore
+        - Vice Hot Pink — interruttore
+        - Sunset Neon — interruttore
+        - Engine Blue — interruttore
+        - Mint Green — interruttore
+        - Neon Lime — interruttore
+        - Golden Yellow — interruttore
+        - Crimson Red — interruttore
+        - Royal Purple — interruttore
+        - Pure White — interruttore
+        - Obsidian Black — interruttore
+        - Cool Sky — interruttore
+        - Warm Daylight — interruttore
+      - **Background** ▸
+        - Red — scelta ◂ 11 ▸
+        - Green — scelta ◂ 9 ▸
+        - Blue — scelta ◂ 18 ▸
+        - Opacity — scelta ◂ 222 ▸
+        - ── *---Presets---* ──
+        - Electric Cyan — interruttore
+        - Vice Hot Pink — interruttore
+        - Sunset Neon — interruttore
+        - Engine Blue — interruttore
+        - Mint Green — interruttore
+        - Neon Lime — interruttore
+        - Golden Yellow — interruttore
+        - Crimson Red — interruttore
+        - Royal Purple — interruttore
+        - Pure White — interruttore
+        - Obsidian Black — interruttore
+        - Cool Sky — interruttore
+        - Warm Daylight — interruttore
+      - **Title Text** ▸
+        - Red — scelta ◂ 250 ▸
+        - Green — scelta ◂ 247 ▸
+        - Blue — scelta ◂ 255 ▸
+        - Opacity — scelta ◂ 255 ▸
+        - ── *---Presets---* ──
+        - Electric Cyan — interruttore
+        - Vice Hot Pink — interruttore
+        - Sunset Neon — interruttore
+        - Engine Blue — interruttore
+        - Mint Green — interruttore
+        - Neon Lime — interruttore
+        - Golden Yellow — interruttore
+        - Crimson Red — interruttore
+        - Royal Purple — interruttore
+        - Pure White — interruttore
+        - Obsidian Black — interruttore
+        - Cool Sky — interruttore
+        - Warm Daylight — interruttore
+      - **Option Text** ▸
+        - Red — scelta ◂ 236 ▸
+        - Green — scelta ◂ 232 ▸
+        - Blue — scelta ◂ 246 ▸
+        - Opacity — scelta ◂ 255 ▸
+        - ── *---Presets---* ──
+        - Electric Cyan — interruttore
+        - Vice Hot Pink — interruttore
+        - Sunset Neon — interruttore
+        - Engine Blue — interruttore
+        - Mint Green — interruttore
+        - Neon Lime — interruttore
+        - Golden Yellow — interruttore
+        - Crimson Red — interruttore
+        - Royal Purple — interruttore
+        - Pure White — interruttore
+        - Obsidian Black — interruttore
+        - Cool Sky — interruttore
+        - Warm Daylight — interruttore
+      - **Selected Text** ▸
+        - Red — scelta ◂ 255 ▸
+        - Green — scelta ◂ 255 ▸
+        - Blue — scelta ◂ 255 ▸
+        - Opacity — scelta ◂ 255 ▸
+        - ── *---Presets---* ──
+        - Electric Cyan — interruttore
+        - Vice Hot Pink — interruttore
+        - Sunset Neon — interruttore
+        - Engine Blue — interruttore
+        - Mint Green — interruttore
+        - Neon Lime — interruttore
+        - Golden Yellow — interruttore
+        - Crimson Red — interruttore
+        - Royal Purple — interruttore
+        - Pure White — interruttore
+        - Obsidian Black — interruttore
+        - Cool Sky — interruttore
+        - Warm Daylight — interruttore
+      - **Option Breaks** ▸
+        - Red — scelta ◂ 196 ▸
+        - Green — scelta ◂ 166 ▸
+        - Blue — scelta ◂ 255 ▸
+        - Opacity — scelta ◂ 240 ▸
+        - ── *---Presets---* ──
+        - Electric Cyan — interruttore
+        - Vice Hot Pink — interruttore
+        - Sunset Neon — interruttore
+        - Engine Blue — interruttore
+        - Mint Green — interruttore
+        - Neon Lime — interruttore
+        - Golden Yellow — interruttore
+        - Crimson Red — interruttore
+        - Royal Purple — interruttore
+        - Pure White — interruttore
+        - Obsidian Black — interruttore
+        - Cool Sky — interruttore
+        - Warm Daylight — interruttore
+      - **Option Count** ▸
+        - Red — scelta ◂ 196 ▸
+        - Green — scelta ◂ 166 ▸
+        - Blue — scelta ◂ 255 ▸
+        - Opacity — scelta ◂ 255 ▸
+        - ── *---Presets---* ──
+        - Electric Cyan — interruttore
+        - Vice Hot Pink — interruttore
+        - Sunset Neon — interruttore
+        - Engine Blue — interruttore
+        - Mint Green — interruttore
+        - Neon Lime — interruttore
+        - Golden Yellow — interruttore
+        - Crimson Red — interruttore
+        - Royal Purple — interruttore
+        - Pure White — interruttore
+        - Obsidian Black — interruttore
+        - Cool Sky — interruttore
+        - Warm Daylight — interruttore
+      - **Selection Box** ▸
+        - Red — scelta ◂ 139 ▸
+        - Green — scelta ◂ 92 ▸
+        - Blue — scelta ◂ 246 ▸
+        - Opacity — scelta ◂ 240 ▸
+        - ── *---Presets---* ──
+        - Electric Cyan — interruttore
+        - Vice Hot Pink — interruttore
+        - Sunset Neon — interruttore
+        - Engine Blue — interruttore
+        - Mint Green — interruttore
+        - Neon Lime — interruttore
+        - Golden Yellow — interruttore
+        - Crimson Red — interruttore
+        - Royal Purple — interruttore
+        - Pure White — interruttore
+        - Obsidian Black — interruttore
+        - Cool Sky — interruttore
+        - Warm Daylight — interruttore
+      - **Menu Accent** ▸
+        - Red — scelta ◂ 167 ▸
+        - Green — scelta ◂ 123 ▸
+        - Blue — scelta ◂ 255 ▸
+        - Opacity — scelta ◂ 255 ▸
+        - ── *---Presets---* ──
+        - Electric Cyan — interruttore
+        - Vice Hot Pink — interruttore
+        - Sunset Neon — interruttore
+        - Engine Blue — interruttore
+        - Mint Green — interruttore
+        - Neon Lime — interruttore
+        - Golden Yellow — interruttore
+        - Crimson Red — interruttore
+        - Royal Purple — interruttore
+        - Pure White — interruttore
+        - Obsidian Black — interruttore
+        - Cool Sky — interruttore
+        - Warm Daylight — interruttore
+      - Rainbow Mode — interruttore
+    - **Menu Fonts** ▸
+      - ── *---Custom Font (.ttf / .otf)---* ──
+      - Custom Font Status — info: Built-In Default
+      - Custom Font File — scelta ◂ Built-In Default ▸
+      - Enter Custom Font Path... — azione
+      - Rescan Fonts Folder — azione
+      - Reset to Built-In Font — azione
+      - ── *---Built-In Slot Styles---* ──
+      - **Title** ▸
+        - Normalish (Chalet) — interruttore
+        - Impactish (Comprime) — interruttore
+        - Italic (HouseScript) — interruttore
+        - Pricedown (GTA) — interruttore
+        - Caps (Display) — interruttore
+      - **Options** ▸
+        - Normalish (Chalet) — interruttore
+        - Impactish (Comprime) — interruttore
+        - Italic (HouseScript) — interruttore
+        - Pricedown (GTA) — interruttore
+        - Caps (Display) — interruttore
+      - **Selected Option** ▸
+        - Normalish (Chalet) — interruttore
+        - Impactish (Comprime) — interruttore
+        - Italic (HouseScript) — interruttore
+        - Pricedown (GTA) — interruttore
+        - Caps (Display) — interruttore
+      - **Option Breaks** ▸
+        - Normalish (Chalet) — interruttore
+        - Impactish (Comprime) — interruttore
+        - Italic (HouseScript) — interruttore
+        - Pricedown (GTA) — interruttore
+        - Caps (Display) — interruttore
+    - **Menu Header Banner** ▸
+      - ── *---Custom Header Banner (.png / .jpg)---* ──
+      - Header Banner Status — info: Default Header
+      - Header Banner File — scelta ◂ Default Header ▸
+      - Enter Custom Header Path... — azione
+      - Rescan Headers Folder — azione
+      - Reset to Default Header — azione
+    - **Menu Position & Size** ▸
+      - Offset X — scelta ◂ 6.0% ▸
+      - Offset Y — scelta ◂ 7.6% ▸
+      - Menu Size — scelta ◂ 100% ▸
+      - Reset Default Position — azione
+    - ── *---Layout & Visual Toggles---* ──
+    - Show Item Preview PNGs — interruttore
+    - Show Description Bar — interruttore
+    - Sync Kirito With Config File — interruttore
+  - **Sound** ▸
+    - Menu Sounds — interruttore
+    - Sound Volume — scelta ◂ 75% ▸
+    - Reload Custom WAVs — azione
+    - ── *---Test Frontend Cues---* ──
+    - FocusIn (Menu Open) — azione
+    - NAV_UP_DOWN (Scroll) — azione
+    - NAV_LEFT_RIGHT (Adjust) — azione
+    - SELECT (Confirm) — azione
+    - BACK (Cancel / Close) — azione
+    - Text_Arrive_Tone (Toast) — azione
+    - ERROR (Denied) — azione
+  - **Persistent & Startup** ▸
+    - ── *---Startup Preset (Auto-Restore)---* ──
+    - Save Current Preset for Next Start — azione
+    - Load Saved Preset Now (None) — azione
+    - Auto-Apply Preset on Game Start — interruttore
+    - Clear Saved Preset — azione
+    - Auto-Claim Spawned Vehicles — interruttore
+    - ── *---Persistent Options (0)---* ──
+    - Pin: God Mode — interruttore
+    - Pin: Never Wanted — interruttore
+    - Pin: Infinite Ammo — interruttore
+    - Pin: No Reload — interruttore
+    - Pin: Auto-Fix Vehicle — interruttore
+    - Pin: Vehicle Invincibility — interruttore
+    - Pin: Super Jump — interruttore
+    - Pin: Super Run — interruttore
+    - Pin: Infinite Stamina — interruttore
+    - Pin: Hurt Protected NPCs — interruttore
+    - Pin: Weapons Everywhere — interruttore
+    - Pin: Multi-Dismemberment — interruttore
+    - Pin: Custom 3rd-Person Camera — interruttore
+    - Pin: Third-Person FOV — interruttore
+    - Pin: No Gym Workout Cooldown — interruttore
+    - Pin: Prevent Shop Lockdown — interruttore
+    - Pin: Partner God Mode — interruttore
+    - Clear All Persistent Pins — azione
+  - **About** ▸
+    - ── *---Kirito Trainer---* ──
+    - Kirito Version — info: v4.3.1
+    - Build Edition — info: Kirito Trainer (Offline)
+    - Reload Language Packs — azione
+  - ── *---Preferences---* ──
+  - Language — scelta ◂ English ▸
+  - Remember Last Page — interruttore
+  - Save Config — azione
+  - Pause All Cheats — interruttore
+  - Reset All (Vanilla) — azione
+  - Reset Config — azione
+  - Clear Favourites — azione

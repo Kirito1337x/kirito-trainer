@@ -1,0 +1,22 @@
+/target
+/dist
+/out
+Cargo.lock
+**/*.rs.bk
+*.pdb
+*.log
+*.tmp
+kiritoStuff/rvas.json
+kiritoStuff/Outfits/*.json
+kiritoStuff/Vehicles/*.json
+kiritoStuff/Spooner/*.json
+!config/rvas.example.json
+
+crates/*/target/
+
+/tools/cartella-gioco.txt
+/downloads
+
+# anteprime veicoli (foto locali, entrano solo nella cartella d'installazione)
+/anteprime/
+data/game/rvas.json
