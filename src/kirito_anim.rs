@@ -88,15 +88,6 @@ impl KAnim {
         self.frames.len()
     }
 
-    /// Decodifica il fotogramma `idx` (per esportazioni, es. l'icona dell'installer).
-    pub fn frame_at(&mut self, idx: usize) -> Option<&[u32]> {
-        let idx = idx.min(self.frames.len().saturating_sub(1));
-        if self.cur != Some(idx) && !self.apply(idx) {
-            return None;
-        }
-        Some(&self.argb)
-    }
-
     /// Returns the frame to show at `now` as `0xAA_RR_GG_BB` straight-alpha pixels.
     /// With `animate == false` the first frame is shown and held.
     pub fn frame(&mut self, now: Instant, animate: bool) -> Option<&[u32]> {

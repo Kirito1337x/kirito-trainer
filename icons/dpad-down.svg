@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="D-Pad Down">
+  <path d="M9 2h6a1 1 0 0 1 1 1v5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-5v5a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-5H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h5V3a1 1 0 0 1 1-1z" fill="#2b2b36" stroke="#8a8a99"/>
+  <path d="M8 15h8v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z" fill="#8b5cf6"/>
+  <path d="M9.4 17h5.2L12 20.4z" fill="#fff"/>
+</svg>

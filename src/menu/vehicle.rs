@@ -55,7 +55,50 @@ impl KiritoState {
                 items.push(MenuItem::toggle("God Mode", self.veh_invincible, Action::ToggleVehInvincible, "Makes your vehicle indestructible with continuous auto-repair!", true));
                 items.push(MenuItem::toggle("Infinite Fuel", self.veh_inf_fuel, Action::ToggleVehInfFuel, "Locks vehicle fuel tank at 100% (restores normal fuel burn when OFF)!", true));
                 items.push(MenuItem::toggle("Seatbelt", self.player_seatbelt, Action::ToggleSeatbelt, "Keeps you seated in cars & bikes during crashes (anti-eject + anti-knockoff)!", true));
-                items.push(MenuItem::option("Delete Vehicle", Action::DeleteCurrentVehicle, "Safely exits & removes your current or last spawned vehicle!", true));
+                items.push(MenuItem::submenu(
+                    "Delete Vehicle",
+                    SubmenuId::VehicleDelete,
+                    "Pick a spawned vehicle from the list and despawn it completely!",
+                    true,
+                ));
+            }
+
+            SubmenuId::VehicleDelete => {
+                items.push(MenuItem::option("Delete Current Vehicle", Action::DeleteCurrentVehicle, "Safely exits & removes your current or last spawned vehicle!", true));
+                let spawned = hook::spawned_vehicles();
+                if !spawned.is_empty() {
+                    items.push(MenuItem::option(
+                        "Delete All Spawned Vehicles",
+                        Action::DeleteAllSpawnedVehicles,
+                        "Completely despawns every vehicle in the list below!",
+                        true,
+                    ));
+                }
+                items.push(MenuItem::sep("---Spawned Vehicles---"));
+                if spawned.is_empty() {
+                    items.push(MenuItem::tag(
+                        "No Spawned Vehicles",
+                        String::new(),
+                        "Vehicles you spawn from the menu will appear here.",
+                        true,
+                    ));
+                }
+                // Newest first; the number tells two cars of the same model apart.
+                for (i, v) in spawned.iter().enumerate().rev() {
+                    let name = self
+                        .live_vehicles
+                        .iter()
+                        .find(|e| e.hash64 == v.hash64)
+                        .map(|e| e.name.clone())
+                        .or_else(|| crate::names::lookup_vehicle(v.hash64))
+                        .unwrap_or_else(|| format!("0x{:08X}", (v.hash64 >> 32) as u32));
+                    items.push(MenuItem::option(
+                        &format!("{}. {}", i + 1, truncate_menu_label(&name, 32)),
+                        Action::DeleteSpawnedVehicle(v.ent_id),
+                        "Press to despawn this vehicle completely, map icon included!",
+                        true,
+                    ));
+                }
             }
 
             SubmenuId::VehiclePhysics => {
@@ -330,6 +373,7 @@ impl KiritoState {
                             true,
                         ));
                     }
+                    items.push(MenuItem::toggle("Spawn Inside Vehicle", self.cfg.spawn_inside_vehicle, Action::ToggleSpawnInsideVehicle, "Automatically places you in the driver's seat when spawning.", true));
                     if !self.live_vehicles.is_empty() {
                         let matched: Vec<usize> = self
                             .live_vehicles
@@ -342,6 +386,7 @@ impl KiritoState {
                             .map(|(i, _)| i)
                             .collect();
                         items.push(MenuItem::sep(&format!("---{folder_lbl} ({})---", matched.len())));
+                        let none_matched = matched.is_empty();
                         for idx in matched {
                             let v = &self.live_vehicles[idx];
                             let cat_slug = vehicle_category_slug(&v.category, &v.name);
@@ -366,7 +411,7 @@ impl KiritoState {
                                     }),
                             );
                         }
-                        if items.len() <= 3 {
+                        if none_matched {
                             items.push(MenuItem::tag(
                                 "No Vehicles Match Filter",
                                 "0 Found".into(),
@@ -421,6 +466,7 @@ impl KiritoState {
                             true,
                         ));
                     }
+                    items.push(MenuItem::toggle("Spawn Inside Vehicle", self.cfg.spawn_inside_vehicle, Action::ToggleSpawnInsideVehicle, "Automatically places you in the driver's seat when spawning.", true));
                     items.push(MenuItem::option(
                         "Register / Claim Current Car",
                         Action::ClaimCurrentVehiclePersonal,
@@ -491,7 +537,6 @@ impl KiritoState {
                             }
                         }
                         items.push(MenuItem::sep("---Spawn Settings---"));
-                        items.push(MenuItem::toggle("Spawn Inside Vehicle", self.cfg.spawn_inside_vehicle, Action::ToggleSpawnInsideVehicle, "Automatically places you in the driver's seat when spawning.", true));
                         items.push(MenuItem::toggle("Keep Previous Spawned Cars", self.cfg.keep_spawned_vehicles, Action::ToggleKeepSpawnedVehicles, "Keeps your previously spawned vehicle instead of replacing it.", true));
                         items.push(MenuItem::toggle("Auto-Claim Spawned Vehicles", self.cfg.auto_claim_spawned_vehicle, Action::ToggleAutoClaimSpawnedVehicle, "Automatically claims spawned vehicles as your personal car!", true));
                         items.push(MenuItem::toggle("Live 3D Ghost Preview (Hover)", self.veh_ghost_preview, Action::ToggleVehGhostPreview, "Shows a translucent spinning 3D vehicle preview ahead on hover!", true));

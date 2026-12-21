@@ -2,6 +2,39 @@
 
 use super::*;
 
+/// Aggiunge alla riga la foto del capo, se c'e'; altrimenti la riga resta senza riquadro.
+fn with_clothes_picture(mut row: MenuItem, item_hash: u32, name: &str) -> MenuItem {
+    let Some(model) = crate::previews::clothes_model(item_hash) else {
+        return row;
+    };
+    // Nel riquadro c'e' solo la foto: l'avviso sul colore sta nella descrizione.
+    let note = crate::i18n::tr("Same model, color may differ").to_string();
+    row.description = format!("{} · {note}", row.description);
+    row.with_preview_spec(PreviewSpec {
+        kind: PreviewKind::Clothing,
+        title: name.to_string(),
+        subtitle: note,
+        badge: "OUTFIT".into(),
+        exact_slug: model.to_string(),
+        hash_hex: String::new(),
+        category_slug: String::new(),
+    })
+}
+
+/// Aggiunge alla riga la foto del personaggio o dell'animale (`Previews/peds/<hash64>.png`).
+pub(super) fn with_ped_picture(row: MenuItem, p: &trainer::PedCatalogEntry, name: String) -> MenuItem {
+    let exact_slug = slugify(&name);
+    row.with_preview_spec(PreviewSpec {
+        kind: PreviewKind::Ped,
+        title: name,
+        subtitle: p.category.label().to_string(),
+        badge: "PED".into(),
+        exact_slug,
+        hash_hex: format!("{:016x}", p.hash64),
+        category_slug: "metro_npc".into(),
+    })
+}
+
 impl KiritoState {
     pub(super) fn build_player_items(&self, sub: SubmenuId, _proxy: bool, _has_trainer: bool) -> Option<Vec<MenuItem>> {
         let mut items = Vec::with_capacity(24);
@@ -1103,12 +1136,8 @@ impl KiritoState {
                             "{} — Item 0x{:08X}, Cat 0x{:08X} (Mode: {click_mode_lbl})",
                             nice, part.item_hash, part.category_hash
                         );
-                        items.push(MenuItem::option(
-                            &row,
-                            Action::InteractInspectedPart(idx),
-                            &desc,
-                            true,
-                        ));
+                        let row = MenuItem::option(&row, Action::InteractInspectedPart(idx), &desc, true);
+                        items.push(with_clothes_picture(row, part.item_hash, &nice));
                     }
                 }
                 if !self.saved_part_presets.is_empty() {
@@ -1230,12 +1259,8 @@ impl KiritoState {
                         } else {
                             format!("{folder_lbl} · {glbl} -> {tgt_lbl}")
                         };
-                        items.push(MenuItem::option(
-                            &row,
-                            Action::EquipWardrobeCatalogItem(idx),
-                            &desc,
-                            true,
-                        ));
+                        let row = MenuItem::option(&row, Action::EquipWardrobeCatalogItem(idx), &desc, true);
+                        items.push(with_clothes_picture(row, it.item_hash, &it.name));
                     }
                     if cnt == 0 {
                         items.push(MenuItem::tag(
@@ -1419,12 +1444,8 @@ impl KiritoState {
                             } else {
                                 format!("{} · {glbl} -> {tgt_lbl}", it.slot)
                             };
-                            items.push(MenuItem::option(
-                                &row,
-                                Action::EquipWardrobeCatalogItem(idx),
-                                &desc,
-                                true,
-                            ));
+                            let row = MenuItem::option(&row, Action::EquipWardrobeCatalogItem(idx), &desc, true);
+                            items.push(with_clothes_picture(row, it.item_hash, &it.name));
                         }
                         if matched == 0 {
                             items.push(MenuItem::tag(
@@ -1656,15 +1677,15 @@ impl KiritoState {
                     true,
                 ));
                 items.push(MenuItem::option(
-                    "Restore Male Lead",
+                    "Restore Jason",
                     Action::RestoreProtagSkin(1),
-                    "Swaps directly back to the Story Mode male protagonist cleanly!",
+                    "Swaps directly back to Jason, cleanly!",
                     true,
                 ));
                 items.push(MenuItem::option(
-                    "Restore Female Lead",
+                    "Restore Lucia",
                     Action::RestoreProtagSkin(0),
-                    "Swaps directly back to the Story Mode female protagonist cleanly!",
+                    "Swaps directly back to Lucia, cleanly!",
                     true,
                 ));
                 items.push(MenuItem::submenu(
@@ -1838,7 +1859,8 @@ impl KiritoState {
                         let clean_lbl = crate::names::format_ped_display_name(&p.name, p.hash64, self.cfg.developer_mode);
                         let row_label = truncate_menu_label(&format!("{prefix}: {clean_lbl}"), 36);
                         let desc = fmt_skin_desc(p, self.cfg.developer_mode);
-                        items.push(MenuItem::option(&row_label, Action::BecomePlayerSkin(idx), &desc, true));
+                        let row = MenuItem::option(&row_label, Action::BecomePlayerSkin(idx), &desc, true);
+                        items.push(with_ped_picture(row, p, clean_lbl));
                     }
                 } else {
                     let search_lbl = if self.skin_search.is_empty() {
@@ -1912,7 +1934,8 @@ impl KiritoState {
                             let clean_lbl = crate::names::format_ped_display_name(&p.name, p.hash64, self.cfg.developer_mode);
                             let desc = fmt_skin_desc(p, self.cfg.developer_mode);
                             let row_label = truncate_menu_label(&format!("{prefix}: {clean_lbl}"), 36);
-                            items.push(MenuItem::option(&row_label, Action::BecomePlayerSkin(idx), &desc, true));
+                            let row = MenuItem::option(&row_label, Action::BecomePlayerSkin(idx), &desc, true);
+                            items.push(with_ped_picture(row, p, clean_lbl));
                         }
                         if shown == 0 {
                             items.push(MenuItem::tag("No Skins Match Filter", "0 Found".into(), "Clear search or switch Category Filter above.", true));
@@ -1945,15 +1968,15 @@ impl KiritoState {
                     true,
                 ));
                 items.push(MenuItem::option(
-                    "Restore Male Lead",
+                    "Restore Jason",
                     Action::RestoreProtagSkin(1),
-                    "Swaps directly back to the Story Mode male protagonist cleanly!",
+                    "Swaps directly back to Jason, cleanly!",
                     true,
                 ));
                 items.push(MenuItem::option(
-                    "Restore Female Lead",
+                    "Restore Lucia",
                     Action::RestoreProtagSkin(0),
-                    "Swaps directly back to the Story Mode female protagonist cleanly!",
+                    "Swaps directly back to Lucia, cleanly!",
                     true,
                 ));
                 items.push(MenuItem::option(
@@ -2079,7 +2102,8 @@ impl KiritoState {
                         } else {
                             format!("{fname} · Play as {clean_dn}")
                         };
-                        items.push(MenuItem::option(&row, Action::BecomeAnimalSkin(idx), &desc, true));
+                        let row = MenuItem::option(&row, Action::BecomeAnimalSkin(idx), &desc, true);
+                        items.push(with_ped_picture(row, p, clean_dn));
                     }
                     if items.len() <= 3 {
                         items.push(MenuItem::tag("No Animals Found", "0 Found".into(), "Clear search or press Back for species folders.", true));
@@ -2158,7 +2182,8 @@ impl KiritoState {
                             } else {
                                 format!("{species} · Play as {clean_dn}")
                             };
-                            items.push(MenuItem::option(&row, Action::BecomeAnimalSkin(idx), &desc, true));
+                            let row = MenuItem::option(&row, Action::BecomeAnimalSkin(idx), &desc, true);
+                            items.push(with_ped_picture(row, p, clean_dn));
                         }
                     } else if !self.live_peds.is_empty() {
                         items.push(MenuItem::tag(
@@ -3595,18 +3620,20 @@ impl KiritoState {
                 } else {
                     for (idx, _) in featured {
                         let p = &self.live_peds[idx];
-                        items.push(MenuItem::option(
+                        let row = MenuItem::option(
                             &truncate_menu_label(&format!("Spawn {}", p.display_name), 38),
                             Action::SpawnLivePed { idx, bodyguard: false },
                             &format!("Spawn {} beside you in-world (0x{:016X})", p.display_name, p.hash64),
                             true,
-                        ));
-                        items.push(MenuItem::option(
+                        );
+                        items.push(with_ped_picture(row, p, p.display_name.clone()));
+                        let row = MenuItem::option(
                             &truncate_menu_label(&format!("Become {}", p.display_name), 38),
                             Action::BecomePlayerSkin(idx),
                             &format!("Swap your playable character into {} (0x{:016X})", p.display_name, p.hash64),
                             true,
-                        ));
+                        );
+                        items.push(with_ped_picture(row, p, p.display_name.clone()));
                     }
                 }
             }

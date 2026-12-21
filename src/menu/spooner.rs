@@ -408,12 +408,13 @@ impl KiritoState {
                 } else {
                     for p in &self.live_peds {
                         let lbl = crate::names::format_ped_display_name(&p.name, p.hash64, self.cfg.developer_mode);
-                        items.push(MenuItem::option(
+                        let row = MenuItem::option(
                             &truncate_menu_label(&lbl, 34),
                             Action::SpoonerPreviewCommitPed(p.hash64),
                             "Highlight to preview at crosshair (Q/E rotate), Enter to spawn!",
                             true,
-                        ));
+                        );
+                        items.push(super::player::with_ped_picture(row, p, lbl));
                     }
                 }
             }

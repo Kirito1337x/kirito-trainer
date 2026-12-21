@@ -1,6 +1,6 @@
 # Albero del menu KIRITO
 
-Generato dal codice (95 pagine, 2290 voci). Rigenera con:
+Generato dal codice (96 pagine, 2291 voci). Rigenera con:
 
 ```powershell
 $env:KIRITO_TREE_PATH = "docs\MENU_ALBERO.md"; cargo test --lib kirito_menu_tree_export -- --ignored
@@ -27,8 +27,8 @@ Legenda: ▸ apre un sottomenu · interruttore = ON/OFF · scelta = valore da ca
       - Permanent Skin Override (Cutscenes) — interruttore
       - Lock Current Skin Permanently — azione
       - Restore Original Character — azione
-      - Restore Male Lead — azione
-      - Restore Female Lead — azione
+      - Restore Jason — azione
+      - Restore Lucia — azione
       - **Current Skin Outfits & Clothing** ▸
         - ── *---Quick Strip & Base Presets---* ──
         - Strip All Clothes (Player) — azione
@@ -158,8 +158,8 @@ Legenda: ▸ apre un sottomenu · interruttore = ON/OFF · scelta = valore da ca
       - ── *---Animal Controls & Safeguards---* ──
       - Active Animal / Skin — info: Original Story Char...
       - Restore Original Character — azione
-      - Restore Male Lead — azione
-      - Restore Female Lead — azione
+      - Restore Jason — azione
+      - Restore Lucia — azione
       - Random Fur / Scale Variation — azione
       - Bite / Charge Nearest Target — azione
       - Animal Roar / Warn — azione
@@ -555,6 +555,7 @@ Legenda: ▸ apre un sottomenu · interruttore = ON/OFF · scelta = valore da ca
 - **Vehicle** ▸
   - **Spawner** ▸
     - Search All Vehicles... — azione
+    - Spawn Inside Vehicle — interruttore
     - Register / Claim Current Car — azione
     - Spawn by Model Name... — azione
     - Scan Live Vehicles — azione
@@ -568,7 +569,6 @@ Legenda: ▸ apre un sottomenu · interruttore = ON/OFF · scelta = valore da ca
     - Boats — info: 1 >
     - All Vehicles — info: 10 >
     - ── *---Spawn Settings---* ──
-    - Spawn Inside Vehicle — interruttore
     - Keep Previous Spawned Cars — interruttore
     - Auto-Claim Spawned Vehicles — interruttore
     - Live 3D Ghost Preview (Hover) — interruttore
@@ -792,7 +792,10 @@ Legenda: ▸ apre un sottomenu · interruttore = ON/OFF · scelta = valore da ca
   - God Mode — interruttore
   - Infinite Fuel — interruttore
   - Seatbelt — interruttore
-  - Delete Vehicle — azione
+  - **Delete Vehicle** ▸
+    - Delete Current Vehicle — azione
+    - ── *---Spawned Vehicles---* ──
+    - No Spawned Vehicles — info: 
 - **Weapons** ▸
   - **Weapon Locker** ▸
     - Search All Weapons... — azione
@@ -1194,7 +1197,6 @@ Legenda: ▸ apre un sottomenu · interruttore = ON/OFF · scelta = valore da ca
     - Camera FOV — scelta ◂ Default (Unlocked) ▸
     - Q/E Up & Down (Classic Kirito) — interruttore
     - Free Cam Hotkey — scelta ◂ F9 ▸
-    - F9 Keybind Mode — scelta ◂ Object Spooner (Classic F9) ▸
     - Free Cam Controller Combo — scelta ◂ Off ▸
     - ── *---Photo Mode, No-Clip & Controls---* ──
     - Photo Mode FreeCam — interruttore
@@ -1534,6 +1536,8 @@ Legenda: ▸ apre un sottomenu · interruttore = ON/OFF · scelta = valore da ca
         - Warm Daylight — interruttore
       - Rainbow Mode — interruttore
     - **Menu Fonts** ▸
+      - ── *---KIRITO Font---* ──
+      - Menu Font — scelta ◂ Rajdhani ▸
       - ── *---Custom Font (.ttf / .otf)---* ──
       - Custom Font Status — info: Built-In Default
       - Custom Font File — scelta ◂ Built-In Default ▸
@@ -1621,7 +1625,7 @@ Legenda: ▸ apre un sottomenu · interruttore = ON/OFF · scelta = valore da ca
     - Clear All Persistent Pins — azione
   - **About** ▸
     - ── *---Kirito Trainer---* ──
-    - Kirito Version — info: v4.3.1
+    - Kirito Version — info: v1.0.8
     - Build Edition — info: Kirito Trainer (Offline)
     - Reload Language Packs — azione
   - ── *---Preferences---* ──

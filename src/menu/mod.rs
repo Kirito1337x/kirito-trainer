@@ -228,6 +228,7 @@ fn fav_source_tag(sub: SubmenuId) -> &'static str {
         | SubmenuId::VehiclePhysics
         | SubmenuId::VehicleDrivingAi
         | SubmenuId::VehicleOwnership
+        | SubmenuId::VehicleDelete
         | SubmenuId::VehicleTechSystems => "Vehicle",
         SubmenuId::VehicleSpawner | SubmenuId::SavedVehicles => "Spawner",
         SubmenuId::VehicleCustoms
@@ -999,6 +1000,7 @@ pub enum SubmenuId {
     VehiclePhysics,
     VehicleDrivingAi,
     VehicleOwnership,
+    VehicleDelete,
     WeaponBrowser,
     WeaponCombatMod,
     SpoonerTransform,
@@ -1120,6 +1122,7 @@ impl SubmenuId {
             Self::VehiclePhysics => Some("vehicle_physics"),
             Self::VehicleDrivingAi => Some("vehicle_driving_ai"),
             Self::VehicleOwnership => Some("vehicle_ownership"),
+            Self::VehicleDelete => Some("vehicle_delete"),
             Self::WeaponBrowser => Some("weapon_browser"),
             Self::WeaponCombatMod => Some("weapon_combat_mod"),
             Self::SpoonerTransform => Some("spooner_transform"),
@@ -1242,6 +1245,7 @@ impl SubmenuId {
             "vehicle_physics" => Some(Self::VehiclePhysics),
             "vehicle_driving_ai" => Some(Self::VehicleDrivingAi),
             "vehicle_ownership" => Some(Self::VehicleOwnership),
+            "vehicle_delete" => Some(Self::VehicleDelete),
             "weapon_browser" => Some(Self::WeaponBrowser),
             "weapon_combat_mod" => Some(Self::WeaponCombatMod),
             "spooner_transform" => Some(Self::SpoonerTransform),
@@ -1314,7 +1318,7 @@ pub(crate) fn migrate_legacy_favourite<'a>(
         ("vehicle_options", "Flip Vehicle Upright") => ("vehicle_options", "Flip Upright"),
         ("vehicle_options", "Invincibility (God Mode)") => ("vehicle_options", "God Mode"),
         ("vehicle_options", "Seatbelt & Motorbike Grip (No Fall-Off)") => ("vehicle_options", "Seatbelt"),
-        ("vehicle_options", "Delete Current Vehicle") => ("vehicle_options", "Delete Vehicle"),
+        ("vehicle_options", "Delete Current Vehicle") | ("vehicle_options", "Delete Vehicle") => ("vehicle_delete", "Delete Current Vehicle"),
         ("vehicle_options", "Warp Into Last Spawned Car") => ("vehicle_ownership", "Warp to Last Car"),
         ("vehicle_options", "Steal Nearest Car Instantly") => ("vehicle_ownership", "Steal Nearest Car"),
         ("vehicle_options", "Auto-Flip Upright Loop") | ("vehicle_physics", "Auto-Flip Upright Loop") => ("vehicle_physics", "Auto-Flip"),
@@ -1402,6 +1406,9 @@ pub(crate) fn migrate_legacy_favourite<'a>(
         ("coop_online", "Live Killfeed HUD") => ("coop_hud_chat", "Live Killfeed HUD"),
         ("coop_online", "Loopback Test Peer ([::1] IPv6)") => ("coop_advanced_net", "Loopback Test Peer ([::1] IPv6)"),
         ("coop_online", "Direct LAN / VPN Host (No Room Code)") => ("coop_advanced_net", "Direct LAN / VPN Host (No Room Code)"),
+        // Preferiti salvati prima del cambio nome (Male / Female Lead -> Jason / Lucia).
+        (s, "Restore Male Lead") => (s, "Restore Jason"),
+        (s, "Restore Female Lead") => (s, "Restore Lucia"),
         ("settings", "Open Keybind") => ("settings_input", "Open Keybind"),
         ("settings", "Block ALL Game Input While Menu Open") => ("settings_input", "Block ALL Game Input While Menu Open"),
         ("settings", "Controller Support (Restart)") => ("settings_input", "Controller Support (Restart)"),
@@ -1680,6 +1687,9 @@ pub enum Action {
     VehicleRepair,
     FlipVehicleUpright,
     DeleteCurrentVehicle,
+    /// Completely despawns one listed vehicle (entity id).
+    DeleteSpawnedVehicle(u32),
+    DeleteAllSpawnedVehicles,
     ToggleVehicleEngine,
     VehicleDoorsAll(u8),
     VehicleDoorSingle(u8, i32),
@@ -4149,6 +4159,7 @@ pub struct KiritoState {
     /// Wave 8G opt-in live 3D ghost vehicle preview (default OFF!).
     pub veh_ghost_preview: bool,
     pub last_ghost_preview_hash64: u64,
+    last_spawned_vehicles_rev: u32,
     /// Wave 9A/9D/9E state: Saved Outfit/Vehicle delete modes, Teleport Bookmarks + Atlas, Cinema Roll & Dolly Cam.
     pub saved_outfit_delete_mode: bool,
     pub saved_vehicle_delete_mode: bool,
@@ -4853,6 +4864,7 @@ impl KiritoState {
             last_observed_metaped_type: 0xFF,
             veh_ghost_preview: false,
             last_ghost_preview_hash64: 0,
+            last_spawned_vehicles_rev: hook::spawned_vehicles_rev(),
             saved_outfit_delete_mode: false,
             saved_vehicle_delete_mode: false,
             teleport_bookmarks,
@@ -8084,6 +8096,7 @@ impl KiritoState {
             SubmenuId::VehiclePhysics,
             SubmenuId::VehicleDrivingAi,
             SubmenuId::VehicleOwnership,
+            SubmenuId::VehicleDelete,
             SubmenuId::VehicleTechSystems,
             SubmenuId::VehicleSpawner,
             SubmenuId::VehicleCustoms,
@@ -9417,6 +9430,14 @@ impl KiritoState {
         } else {
             self.last_rand_hud_redraw = None;
         }
+        let spawned_rev = hook::spawned_vehicles_rev();
+        if spawned_rev != self.last_spawned_vehicles_rev {
+            self.last_spawned_vehicles_rev = spawned_rev;
+            if self.current_sub == SubmenuId::VehicleDelete {
+                self.clamp_selection(true);
+                self.dirty = true;
+            }
+        }
         if CATALOG_HAS_RESULTS.load(Ordering::Acquire) {
             self.drain_catalog_scan_results();
         }
@@ -10744,6 +10765,8 @@ impl KiritoState {
         } else if matches!(next, SubmenuId::VehicleOptions | SubmenuId::VehicleOwnership) {
             let _ = hook::enqueue(MainThreadCmd::RefreshWave6Status);
             let _ = hook::enqueue(MainThreadCmd::RefreshVehicleTrackerStatus);
+        } else if next == SubmenuId::VehicleDelete {
+            let _ = hook::enqueue(MainThreadCmd::RefreshSpawnedVehicles);
         } else if next == SubmenuId::VehicleCustoms {
             let _ = hook::enqueue(MainThreadCmd::RefreshVehiclePlateText);
         } else if next == SubmenuId::WardrobeOutfits || next == SubmenuId::WardrobeItemsBrowser {
@@ -11111,6 +11134,7 @@ impl KiritoState {
             SubmenuId::VehiclePhysics => "Handling".into(),
             SubmenuId::VehicleDrivingAi => "Driving Aids".into(),
             SubmenuId::VehicleOwnership => "Ownership".into(),
+            SubmenuId::VehicleDelete => "Delete Vehicle".into(),
             SubmenuId::VehicleTechSystems => "Lights & Fuel".into(),
             SubmenuId::VehicleSpawner => "Spawner".into(),
             SubmenuId::VehicleCustoms => "Customs".into(),
@@ -11523,6 +11547,7 @@ impl KiritoState {
                 | Action::ResetMenuSettings
                 | Action::DeleteSavedOutfit(_)
                 | Action::DeleteSavedVehicle(_)
+                | Action::DeleteSpawnedVehicle(_)
                 | Action::DeleteSavedWeaponLoadout(_)
                 | Action::DeleteTeleportBookmark(_)
                 | Action::DeleteSpoonerMap(_)
@@ -11723,6 +11748,7 @@ impl KiritoState {
                 SubmenuId::VehiclePhysics,
                 SubmenuId::VehicleDrivingAi,
                 SubmenuId::VehicleOwnership,
+                SubmenuId::VehicleDelete,
                 SubmenuId::VehicleTechSystems,
                 SubmenuId::VehicleCustoms,
                 SubmenuId::VehicleDoors,
@@ -12678,6 +12704,9 @@ impl KiritoState {
             }
             Action::ToggleSpawnInsideVehicle => {
                 self.cfg.spawn_inside_vehicle = !self.cfg.spawn_inside_vehicle;
+                if self.cfg.sync_with_config {
+                    let _ = self.cfg.save(&self.stuff_dir);
+                }
                 self.push_toast(
                     "Vehicle Spawner",
                     "Spawn Inside",
@@ -12718,7 +12747,17 @@ impl KiritoState {
             }
             Action::DeleteCurrentVehicle => {
                 if hook::enqueue(MainThreadCmd::DeleteCurrentVehicle) {
-                    self.push_toast("Kirito Vehicle", "Deleted", "Removed vehicle via DestroyEntity!", Duration::from_secs(3), true);
+                    self.push_toast("Kirito Vehicle", "Deleted", "Vehicle completely despawned!", Duration::from_secs(3), true);
+                }
+            }
+            Action::DeleteSpawnedVehicle(ent_id) => {
+                if hook::enqueue(MainThreadCmd::DeleteSpawnedVehicle { ent_id }) {
+                    self.push_toast("Kirito Vehicle", "Deleted", "Vehicle completely despawned!", Duration::from_secs(3), true);
+                }
+            }
+            Action::DeleteAllSpawnedVehicles => {
+                if hook::enqueue(MainThreadCmd::DeleteAllSpawnedVehicles) {
+                    self.push_toast("Kirito Vehicle", "Deleted", "All spawned vehicles despawned!", Duration::from_secs(3), true);
                 }
             }
             Action::ToggleVehicleEngine => {
@@ -17015,7 +17054,8 @@ impl KiritoState {
                     .live_vehicles
                     .iter()
                     .find(|v| hash != 0 && v.hash64 == hash)
-                    .map(|v| slugify(&v.name))
+                    // nome inglese: la foto vale per tutte le lingue
+                    .map(|v| slugify(&crate::names::lookup_vehicle(hash).unwrap_or_else(|| v.name.clone())))
                     .filter(|s| !s.is_empty())
                     .unwrap_or_else(|| {
                         if hash != 0 {
@@ -20700,7 +20740,8 @@ impl KiritoState {
                             .live_vehicles
                             .iter()
                             .find(|v| hash != 0 && v.hash64 == hash)
-                            .map(|v| slugify(&v.name))
+                            // nome inglese: la foto vale per tutte le lingue
+                            .map(|v| slugify(&crate::names::lookup_vehicle(hash).unwrap_or_else(|| v.name.clone())))
                             .filter(|s| !s.is_empty())
                             .unwrap_or_else(|| {
                                 if hash != 0 {
@@ -21495,13 +21536,13 @@ impl KiritoState {
                         let _ = self.cfg.save(&self.stuff_dir);
                     }
                 }
-                let lbl = if slot == 0 { "Female Lead" } else { "Male Lead" };
+                let lbl = if slot == 0 { "Lucia" } else { "Jason" };
                 if hook::enqueue(MainThreadCmd::RestoreProtagSkin(slot)) {
                     self.active_skin_label = lbl.to_owned();
                     self.push_toast(
                         "Skin Changer",
                         lbl,
-                        &format!("Restoring Story Mode {lbl} cleanly!"),
+                        &format!("Restoring {lbl} cleanly!"),
                         Duration::from_secs(3),
                         true,
                     );
@@ -25926,6 +25967,81 @@ mod tests {
     }
 
     #[test]
+    fn delete_vehicle_page_lists_spawned_vehicles() {
+        let _guard = crate::TEST_INPUT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("kirito_veh_delete_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut s = KiritoState::new_in_dir(dir.clone());
+        s.live_vehicles = vec![CheatVehicleEntry {
+            hash64: 0x101,
+            name: "Apex GT".into(),
+            model_name: "apexgt".into(),
+            category: "Super".into(),
+            has_display_name: true,
+        }];
+        let has = |s: &KiritoState, id: u32| {
+            s.build_items_for(SubmenuId::VehicleDelete)
+                .iter()
+                .any(|it| matches!(it.action, Action::DeleteSpawnedVehicle(i) if i == id))
+        };
+
+        hook::set_spawned_vehicles_for_test(&[]);
+        let empty = s.build_items_for(SubmenuId::VehicleDelete);
+        assert!(empty.iter().any(|it| it.label == "No Spawned Vehicles"));
+        assert!(!empty.iter().any(|it| matches!(it.action, Action::DeleteAllSpawnedVehicles)));
+
+        hook::set_spawned_vehicles_for_test(&[(0x44_0001, 0x101), (0x44_0002, 0x101)]);
+        assert!(has(&s, 0x44_0001) && has(&s, 0x44_0002));
+        let items = s.build_items_for(SubmenuId::VehicleDelete);
+        assert!(items.iter().any(|it| it.label.contains("Apex GT")));
+        assert!(items.iter().any(|it| matches!(it.action, Action::DeleteAllSpawnedVehicles)));
+
+        // The page redraws by itself once the game thread has removed one.
+        s.current_sub = SubmenuId::VehicleDelete;
+        s.tick_animations(Instant::now());
+        s.dirty = false;
+        hook::set_spawned_vehicles_for_test(&[(0x44_0002, 0x101)]);
+        s.tick_animations(Instant::now());
+        assert!(s.dirty && !has(&s, 0x44_0001) && has(&s, 0x44_0002));
+
+        assert!(s
+            .build_items_for(SubmenuId::VehicleOptions)
+            .iter()
+            .any(|it| it.label == "Delete Vehicle"));
+        hook::set_spawned_vehicles_for_test(&[]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn spawn_inside_vehicle_toggle_visible_everywhere_and_saved() {
+        let _guard = crate::TEST_INPUT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("kirito_spawn_inside_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut s = KiritoState::new_in_dir(dir.clone());
+        s.current_sub = SubmenuId::VehicleSpawner;
+        let count = |s: &KiritoState| {
+            s.build_items()
+                .iter()
+                .filter(|it| matches!(it.action, Action::ToggleSpawnInsideVehicle))
+                .count()
+        };
+        assert_eq!(count(&s), 1, "class list");
+        s.vehicle_search = "a".into();
+        assert_eq!(count(&s), 1, "search");
+        s.vehicle_search.clear();
+        s.execute(Action::OpenVehSpawnerFolder(0), 0);
+        assert_eq!(count(&s), 1, "inside a class");
+
+        assert!(!s.cfg.spawn_inside_vehicle);
+        s.execute(Action::ToggleSpawnInsideVehicle, 0);
+        assert!(s.cfg.spawn_inside_vehicle);
+        assert!(KiritoConfig::load(&dir).spawn_inside_vehicle, "must survive a restart");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn v312_named_paints_input_block_slowmo_and_reset_all_to_vanilla() {
         let _guard = crate::TEST_INPUT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         hook::set_loop_mask(0);
@@ -25947,17 +26063,16 @@ mod tests {
         assert_eq!(format_classic_paint_name(135), "#135 Hot Pink");
         assert_eq!(format_classic_paint_name(158), "#158 Pure Gold");
 
-        let mut s = KiritoState::new();
-        s.stuff_dir = dir.clone();
-        // 2. Block ALL Game Input defaults ON and syncs lock-free config atomic & persists.
-        assert!(s.cfg.block_all_game_input_while_open);
-        assert!(crate::config::block_all_game_input_while_open());
-        s.execute(Action::ToggleBlockAllGameInput, 0);
+        let mut s = KiritoState::new_in_dir(dir.clone());
+        // 2. Block ALL Game Input defaults OFF and syncs lock-free config atomic & persists.
         assert!(!s.cfg.block_all_game_input_while_open);
         assert!(!crate::config::block_all_game_input_while_open());
         s.execute(Action::ToggleBlockAllGameInput, 0);
         assert!(s.cfg.block_all_game_input_while_open);
         assert!(crate::config::block_all_game_input_while_open());
+        s.execute(Action::ToggleBlockAllGameInput, 0);
+        assert!(!s.cfg.block_all_game_input_while_open);
+        assert!(!crate::config::block_all_game_input_while_open());
 
         // 3. Disable Cinematic Slow-Mo toggle sets LOOP_EX_NO_CINEMATIC_SLOWMO.
         s.execute(Action::ToggleDisableCinematicSlowmo, 0);
@@ -26652,6 +26767,7 @@ mod tests {
             SubmenuId::VehiclePhysics,
             SubmenuId::VehicleDrivingAi,
             SubmenuId::VehicleOwnership,
+            SubmenuId::VehicleDelete,
             SubmenuId::WeaponBrowser,
             SubmenuId::WeaponCombatMod,
             SubmenuId::SpoonerTransform,
@@ -28951,6 +29067,7 @@ mod tests {
             SubmenuId::VehiclePhysics,
             SubmenuId::VehicleDrivingAi,
             SubmenuId::VehicleOwnership,
+            SubmenuId::VehicleDelete,
             SubmenuId::WeaponBrowser,
             SubmenuId::WeaponCombatMod,
             SubmenuId::SpoonerTransform,
@@ -29075,6 +29192,7 @@ mod tests {
                 | SubmenuId::VehiclePhysics
                 | SubmenuId::VehicleDrivingAi
                 | SubmenuId::VehicleOwnership
+                | SubmenuId::VehicleDelete
                 | SubmenuId::WeaponBrowser
                 | SubmenuId::WeaponCombatMod
                 | SubmenuId::SpoonerTransform
@@ -31044,12 +31162,12 @@ mod tests {
         assert!(!s.has_visible_hud(), "exiting F9 Spooner Camera must clear legacy Spooner HUD banner");
         assert!(!BRIDGE.overlay_active.load(Ordering::Acquire));
 
-        // 2. Restore Original / Male Lead / Female Lead are ALWAYS visible even when orig_player_skin_hash64 == 0!
+        // 2. Restore Original / Jason / Lucia are ALWAYS visible even when orig_player_skin_hash64 == 0!
         for sub in [SubmenuId::PlayerModelChanger, SubmenuId::PlayAsAnimals] {
             let items = s.build_items_for(sub);
             assert!(items.iter().any(|it| it.label == "Restore Original Character"));
-            assert!(items.iter().any(|it| it.label == "Restore Male Lead"));
-            assert!(items.iter().any(|it| it.label == "Restore Female Lead"));
+            assert!(items.iter().any(|it| it.label == "Restore Jason"));
+            assert!(items.iter().any(|it| it.label == "Restore Lucia"));
         }
 
         // 3. Part Transferrer exposes `Copy My Current Outfit`!

@@ -7273,11 +7273,6 @@ fn cached_preview_backdrop(stuff_dir: &std::path::Path) -> Option<&'static [u32]
 /// Renders one composited preview frame over a real DirectX 12 backdrop (if found on disk)
 /// with live Vision Hax CPU Post-FX shaders applied, or a neon sunset gradient fallback.
 /// Launches the standalone interactive Win32 preview window.
-/// Apre l'installer grafico a tema KIRITO (`kirito-installer.exe`).
-pub fn run_installer_window() {
-    render::installer::run();
-}
-
 pub fn run_preview_window() {
     gpu::run_interactive_preview();
 }
@@ -7698,8 +7693,8 @@ mod tests {
         PREVIEW_FORCED.store(true, Ordering::Release);
         let prev_block_all = block_all_game_input_while_open();
         assert!(
-            config::KiritoConfig::default().block_all_game_input_while_open,
-            "Block ALL Game Input While Menu Open must default ON out of the box"
+            !config::KiritoConfig::default().block_all_game_input_while_open,
+            "Block ALL Game Input While Menu Open must default OFF out of the box"
         );
         clear_capture_close_latch();
         BRIDGE.awaiting_rebind.store(false, Ordering::Relaxed);
@@ -7722,7 +7717,7 @@ mod tests {
         assert!(!blocks_game_char());
         assert!(!blocks_game_dpad());
 
-        // 2a. Default-ON mode (`block_all_game_input_while_open = true`) while OPEN:
+        // 2a. ON mode (`block_all_game_input_while_open = true`) while OPEN:
         //     ALL keyboard keys, mouse buttons, WM_CHAR, and analog/mouse are blocked for the game!
         set_block_all_game_input_while_open(true);
         with_state_mut(|s| s.open_menu());
@@ -7733,7 +7728,7 @@ mod tests {
         assert!(blocks_game_char());
         assert!(blocks_game_dpad());
 
-        // 2b. Optional OFF mode (`block_all_game_input_while_open = false`): ONLY Arrow Keys (0x25..=0x28) + open_vk are blocked!
+        // 2b. Default OFF mode (`block_all_game_input_while_open = false`): ONLY Arrow Keys (0x25..=0x28) + open_vk are blocked!
         set_block_all_game_input_while_open(false);
         for vk in [0x25u32, 0x26, 0x27, 0x28, 0x76] {
             assert!(blocks_game_vk(vk), "expected arrow/open vk {vk:#x} blocked while open");
@@ -8521,7 +8516,7 @@ mod tests {
         assert!(!blocks_game_sdl_scancode_with_ctrl(9, false), "plain SDL F must pass through in OFF mode");
         assert!(blocks_game_sdl_scancode_with_ctrl(9, true), "Ctrl+F must block SDL F");
 
-        // 2b. Default-ON mode: both plain `F` and `Ctrl+F` are blocked from reaching game while open!
+        // 2b. ON mode: both plain `F` and `Ctrl+F` are blocked from reaching game while open!
         set_block_all_game_input_while_open(true);
         assert!(blocks_game_vk_with_ctrl(0x46, false));
         assert!(blocks_game_vk_with_ctrl(0x46, true));
@@ -8554,8 +8549,8 @@ mod tests {
         let prev_en = PREVIEW_FORCED.swap(true, Ordering::SeqCst);
         let prev_block_all = block_all_game_input_while_open();
         assert!(
-            config::KiritoConfig::default().block_all_game_input_while_open,
-            "Block ALL Game Input While Menu Open must default ON out of the box"
+            !config::KiritoConfig::default().block_all_game_input_while_open,
+            "Block ALL Game Input While Menu Open must default OFF out of the box"
         );
         clear_capture_close_latch();
         clear_menu_close_nav_latch();

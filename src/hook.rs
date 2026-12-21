@@ -303,6 +303,12 @@ pub enum MainThreadCmd {
     WarpIntoLastSpawnedVehicle,
     FlipVehicleUpright,
     DeleteCurrentVehicle,
+    /// Completely despawns one vehicle of `spawned_vehicles()` by entity id.
+    DeleteSpawnedVehicle { ent_id: u32 },
+    /// Completely despawns every vehicle of `spawned_vehicles()`.
+    DeleteAllSpawnedVehicles,
+    /// Drops vehicles that no longer exist from `spawned_vehicles()`.
+    RefreshSpawnedVehicles,
     SetVehicleSecondaryRgb([u8; 3]),
     SetVehicleDirtLevel(f32),
     SetVehicleModKit(u32),
@@ -11407,6 +11413,14 @@ pub fn uninstall() -> Result<(), &'static str> {
     if let Ok(mut v) = PERSISTENT_SPAWNED_VEHS.lock() {
         v.clear();
     }
+    edit_spawned_vehicles(Vec::clear);
+    if let Ok(mut v) = MENU_OWNED_VEHS.lock() {
+        v.clear();
+    }
+    if let Ok(mut v) = VEH_DELETE_WATCH.lock() {
+        v.clear();
+    }
+    HAS_VEH_DELETE_WATCH.store(false, Ordering::Release);
     if let Ok(mut p) = PENDING_HANDS_UP.lock() {
         *p = None;
     }
@@ -11702,6 +11716,7 @@ extern "system" fn kirito_main_tick_trampoline() {
     let pending_veh_drop = HAS_PENDING_VEH_DROP.load(Ordering::Relaxed);
     let pending_veh_warp = HAS_PENDING_VEH_WARP.load(Ordering::Relaxed);
     let pending_veh_unlock = HAS_PENDING_SPAWNED_VEH_UNLOCK.load(Ordering::Relaxed);
+    let pending_veh_delete = HAS_VEH_DELETE_WATCH.load(Ordering::Acquire);
     let pending_hands_up = HAS_PENDING_HANDS_UP.load(Ordering::Relaxed);
     let pending_anim = HAS_PENDING_ANIM.load(Ordering::Relaxed);
     let pending_metaped = HAS_METAPED_WORK.load(Ordering::Relaxed);
@@ -11999,6 +12014,7 @@ extern "system" fn kirito_main_tick_trampoline() {
         && !need_veh_drop
         && !need_veh_warp
         && !pending_veh_unlock
+        && !pending_veh_delete
         && !need_hands_up
         && !need_anim
         && !need_metaped
@@ -12124,6 +12140,7 @@ extern "system" fn kirito_main_tick_trampoline() {
         || need_veh_drop
         || need_veh_warp
         || pending_veh_unlock
+        || pending_veh_delete
         || need_hands_up
         || need_anim
         || need_metaped
@@ -12146,6 +12163,9 @@ extern "system" fn kirito_main_tick_trampoline() {
         }
         if pending_veh_unlock {
             step_pending_spawned_veh_unlock(base, &rvas);
+        }
+        if pending_veh_delete {
+            step_veh_delete_watch(base, &rvas);
         }
         if need_hands_up {
             step_pending_hands_up(base, &rvas);
@@ -19180,6 +19200,14 @@ impl EntityOwnershipReq {
             pad_11: [0; 3],
         }
     }
+
+    /// The same request with `active = 0`: ends the personal-vehicle ownership.
+    #[inline]
+    pub(crate) const fn release_personal_vehicle(owner_eid: u32, vehicle_eid: u32) -> Self {
+        let mut req = Self::personal_vehicle(owner_eid, vehicle_eid);
+        req.active = 0;
+        req
+    }
 }
 
 /// Claims an explicit live `CVehicle*` as a personal vehicle (`#63`): bypasses immobilizer,
@@ -19214,6 +19242,7 @@ fn claim_vehicle_personal_ptr(base: u64, rvas: &RvaTable, veh: u64, show_toast: 
         // `own_type = 64` (personal vehicle), `active = 1`, `flag_10 = 1` so BOTH `ped`'s
         // `COwnershipComponent` (`[h = veh_eid, ty = 64, a = 1]`) AND `veh`'s `COwnershipComponent`
         // (`+0x14 >= 1`) match the game's live starter personal vehicle 1:1!
+        note_menu_takes_ownership(base, rvas, veh, true);
         if rvas.fn_set_entity_ownership != 0 {
             let req = EntityOwnershipReq::personal_vehicle(local_ped_id, ent_id);
             let set_own: extern "system" fn(*const EntityOwnershipReq) =
@@ -19409,6 +19438,7 @@ fn complete_veh_drop_ptr(
         Some(VehPostSpawn::SavedCustom) => {
             DIAG_LAST_SPAWNED_VEH.store(veh, Ordering::Relaxed);
             SP_LAST_SPAWNED_VEH_PTR.store(veh, Ordering::Release);
+            register_spawned_vehicle(base, rvas, veh);
             if crate::config::auto_claim_spawned_vehicle() {
                 let _ = claim_vehicle_personal_ptr(base, rvas, veh, false);
             } else if should_promote_spawned_vehicle_persistent(post) {
@@ -19500,6 +19530,7 @@ fn complete_veh_drop_ptr(
         None => {
             DIAG_LAST_SPAWNED_VEH.store(veh, Ordering::Relaxed);
             SP_LAST_SPAWNED_VEH_PTR.store(veh, Ordering::Release);
+            register_spawned_vehicle(base, rvas, veh);
             if crate::config::auto_claim_spawned_vehicle() {
                 let _ = claim_vehicle_personal_ptr(base, rvas, veh, false);
             } else if should_promote_spawned_vehicle_persistent(post) {
@@ -19601,11 +19632,7 @@ fn finish_vehicle_spawn_now(
         if prev_sp > 0x10000
             && trainer::is_entity_live_in_pool(base, rvas, rvas.vehicle_pool, prev_sp)
         {
-            if read_current_vehicle(base, rvas) == Some(prev_sp) {
-                detach_ped_from_vehicle(base, rvas, ped);
-            }
-            untrack_and_demote_spawned_vehicle(base, rvas, prev_sp);
-            let _ = destroy_vehicle_safe(base, rvas, prev_sp);
+            let _ = despawn_vehicle_completely(base, rvas, prev_sp);
         } else if rvas.cheat_vehicle_handle != 0
             && rvas.fn_get_entity_from_handle != 0
             && (prev_handle & 0x1_FFFF) != 0x1_FFFF
@@ -20220,6 +20247,9 @@ fn run_cmd_on_main_thread(base: u64, rvas: &RvaTable, cmd: MainThreadCmd) {
         }
         MainThreadCmd::FlipVehicleUpright => apply_flip_vehicle_upright(base, rvas),
         MainThreadCmd::DeleteCurrentVehicle => apply_delete_current_vehicle(base, rvas),
+        MainThreadCmd::DeleteSpawnedVehicle { ent_id } => delete_spawned_vehicle(base, rvas, ent_id),
+        MainThreadCmd::DeleteAllSpawnedVehicles => delete_all_spawned_vehicles(base, rvas),
+        MainThreadCmd::RefreshSpawnedVehicles => prune_spawned_vehicles(base, rvas),
         MainThreadCmd::SetVehicleSecondaryRgb([r, g, b]) => {
             apply_vehicle_rgb_slot_f32(
                 base,
@@ -31549,6 +31579,7 @@ fn warp_any_ped_into_vehicle(base: u64, rvas: &RvaTable, ped: u64, veh: u64, sea
         // Native `SET_VEHICLE_HAS_BEEN_OWNED_BY_PLAYER(&vh, 1)` (`#63`): ONLY for driver seat
         // (`seat_idx <= 0`) — never claim ownership of a friend's proxy car when boarding as passenger!
         if seat_idx <= 0 && rvas.fn_set_veh_owned_by_player != 0 {
+            note_menu_takes_ownership(base, rvas, veh, false);
             let set_owned: extern "system" fn(*const trainer::ScriptHandle, u8) =
                 unsafe { std::mem::transmute((base + rvas.fn_set_veh_owned_by_player) as usize) };
             set_owned(&vh, 1);
@@ -31701,10 +31732,13 @@ fn warp_local_ped_into_vehicle(base: u64, rvas: &RvaTable, veh: u64, seat_idx: i
 }
 
 /// Warps the local player into `veh` and, if frame-0 vehicle seat/physics initialization isn't
-/// complete yet (`read_current_vehicle != Some(veh)`), schedules a bounded ~15-tick main-thread
-/// retry until cleanly seated in the driver's seat with engine ON!
+/// complete yet (`read_current_vehicle != Some(veh)`), schedules a bounded main-thread retry
+/// (`VEH_WARP_RETRY_TICKS`) until cleanly seated in the driver's seat with engine ON!
+///
+/// A vehicle whose seat manager is not built yet on its first frame looks seatless: only a trailer
+/// is final, anything else is retried (each retry re-checks the seats before warping).
 fn warp_local_ped_into_vehicle_reliable(base: u64, rvas: &RvaTable, veh: u64, seat_idx: i32) -> bool {
-    if !vehicle_has_usable_seat(base, rvas, veh) {
+    if !should_retry_veh_warp(veh, read_vehicle_type(veh, rvas)) {
         if let Ok(mut w) = PENDING_VEH_WARP.try_lock() {
             *w = None;
         }
@@ -31721,10 +31755,19 @@ fn warp_local_ped_into_vehicle_reliable(base: u64, rvas: &RvaTable, veh: u64, se
         return true;
     }
     if let Ok(mut w) = PENDING_VEH_WARP.try_lock() {
-        *w = Some((veh, seat_idx, 15));
+        *w = Some((veh, seat_idx, VEH_WARP_RETRY_TICKS));
         HAS_PENDING_VEH_WARP.store(true, Ordering::Release);
     }
     ok
+}
+
+/// How many main-thread ticks a spawn-inside / warp request keeps trying before giving up.
+const VEH_WARP_RETRY_TICKS: u8 = 60;
+
+/// `false` only when no seat will ever appear: invalid pointer or trailer (`veh_type == 14`).
+#[inline]
+pub(crate) fn should_retry_veh_warp(veh: u64, veh_type: Option<u8>) -> bool {
+    veh > 0x10000 && !matches!(veh_type, Some(14))
 }
 
 fn step_pending_veh_warp(base: u64, rvas: &RvaTable) {
@@ -31747,6 +31790,14 @@ fn step_pending_veh_warp(base: u64, rvas: &RvaTable) {
         ensure_warped_vehicle_ready(base, rvas, veh);
         HAS_PENDING_VEH_WARP.store(false, Ordering::Relaxed);
         return;
+    }
+    // Still sitting in another car half-way through: leave it once, so the seat warp can attach.
+    if rem == VEH_WARP_RETRY_TICKS / 2
+        && vehicle_has_usable_seat(base, rvas, veh)
+        && read_current_vehicle(base, rvas).is_some()
+        && let Some(ped) = read_local_ped(base, rvas)
+    {
+        detach_ped_from_vehicle(base, rvas, ped);
     }
     let _ = warp_local_ped_into_vehicle(base, rvas, veh, seat_idx);
     if read_current_vehicle(base, rvas) == Some(veh) {
@@ -32018,29 +32069,216 @@ fn apply_flip_vehicle_upright(base: u64, rvas: &RvaTable) {
     set_entity_velocity_native(base, rvas, veh, [0.0, 0.0, -0.5]);
 }
 
-fn apply_delete_current_vehicle(base: u64, rvas: &RvaTable) {
-    if rvas.fn_delete_vehicle_helper == 0 && rvas.fn_destroy_entity == 0 {
-        return;
+// ---------------------------------------------------------------------------
+// Spawned vehicles list & complete despawn
+// ---------------------------------------------------------------------------
+
+/// A vehicle spawned from the menu that is still in the world.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SpawnedVehicle {
+    pub ent_id: u32,
+    pub hash64: u64,
+    ptr: u64,
+}
+
+/// A vehicle the menu registered as player-owned, so deleting it must undo that first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct MenuOwnedVehicle {
+    ent_id: u32,
+    ptr: u64,
+    /// `true` when it also got the personal-vehicle ownership entry (`own_type = 64`).
+    claimed: bool,
+}
+
+/// Follows a deleted vehicle for a while: the engine may leave its map icon behind or recreate
+/// an owned vehicle a few seconds later.
+#[derive(Clone, Debug)]
+struct VehDeleteWatch {
+    /// Deleted entity and any copy of it removed later (their icons go too).
+    ent_ids: Vec<u32>,
+    ptr: u64,
+    hash64: u64,
+    pos: [f32; 3],
+    /// Same-model vehicles already there when it was deleted: never touched.
+    known: Vec<u32>,
+    /// Icons on the map when it was deleted (sorted), and those right on the vehicle.
+    icons_before: Vec<i32>,
+    icons_on_car: Vec<i32>,
+    ticks_left: u32,
+    redeletes_left: u8,
+}
+
+const MAX_SPAWNED_VEH_LIST: usize = 64;
+const MAX_MENU_OWNED_VEHS: usize = 128;
+/// Around 2 minutes at 60 fps, checked every `VEH_DELETE_WATCH_STEP` ticks.
+const VEH_DELETE_WATCH_TICKS: u32 = 7200;
+/// A recreated copy is only looked for during the first 30 seconds.
+const VEH_DELETE_COPY_TICKS: u32 = 1800;
+const VEH_DELETE_WATCH_STEP: u32 = 15;
+/// Only a copy that comes back this close to the deleted vehicle is removed.
+const VEH_DELETE_WATCH_RADIUS: f32 = 15.0;
+
+static SPAWNED_VEH_LIST: Mutex<Vec<SpawnedVehicle>> = Mutex::new(Vec::new());
+static SPAWNED_VEH_LIST_REV: AtomicU32 = AtomicU32::new(0);
+static MENU_OWNED_VEHS: Mutex<Vec<MenuOwnedVehicle>> = Mutex::new(Vec::new());
+static VEH_DELETE_WATCH: Mutex<Vec<VehDeleteWatch>> = Mutex::new(Vec::new());
+static HAS_VEH_DELETE_WATCH: AtomicBool = AtomicBool::new(false);
+
+/// Vehicles spawned from the menu, oldest first.
+pub fn spawned_vehicles() -> Vec<SpawnedVehicle> {
+    SPAWNED_VEH_LIST.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+/// Changes whenever `spawned_vehicles()` changes, so the menu knows when to redraw.
+pub fn spawned_vehicles_rev() -> u32 {
+    SPAWNED_VEH_LIST_REV.load(Ordering::Acquire)
+}
+
+fn edit_spawned_vehicles(edit: impl FnOnce(&mut Vec<SpawnedVehicle>)) {
+    let mut list = SPAWNED_VEH_LIST.lock().unwrap_or_else(|e| e.into_inner());
+    let before = list.clone();
+    edit(&mut list);
+    if *list != before {
+        SPAWNED_VEH_LIST_REV.fetch_add(1, Ordering::AcqRel);
     }
-    let Some(veh) = active_or_last_vehicle(base, rvas) else {
+}
+
+/// Adds a vehicle, dropping the oldest entries above `MAX_SPAWNED_VEH_LIST`.
+fn push_spawned_vehicle(list: &mut Vec<SpawnedVehicle>, veh: SpawnedVehicle) {
+    list.retain(|v| v.ptr != veh.ptr && v.ent_id != veh.ent_id);
+    list.push(veh);
+    let extra = list.len().saturating_sub(MAX_SPAWNED_VEH_LIST);
+    list.drain(..extra);
+}
+
+/// Test helper: fills the list without a running game.
+#[cfg(test)]
+pub(crate) fn set_spawned_vehicles_for_test(items: &[(u32, u64)]) {
+    edit_spawned_vehicles(|l| {
+        l.clear();
+        for &(ent_id, hash64) in items {
+            push_spawned_vehicle(l, SpawnedVehicle { ent_id, hash64, ptr: 0x10_0000 + u64::from(ent_id) });
+        }
+    });
+}
+
+fn read_vehicle_entity_id(rvas: &RvaTable, veh: u64) -> Option<u32> {
+    if veh <= 0x10000 {
+        return None;
+    }
+    trainer::safe_read::<u32>((veh + rvas.ped_entity_id) as usize)
+        .filter(|&id| is_valid_vehicle_entity_id(id))
+}
+
+/// `true` while `ptr` is still that very vehicle and not another one that reused its slot.
+fn is_same_live_vehicle(base: u64, rvas: &RvaTable, ptr: u64, ent_id: u32) -> bool {
+    trainer::is_entity_live_in_pool(base, rvas, rvas.vehicle_pool, ptr)
+        && read_vehicle_entity_id(rvas, ptr) == Some(ent_id)
+}
+
+fn prune_spawned_vehicles(base: u64, rvas: &RvaTable) {
+    edit_spawned_vehicles(|l| l.retain(|v| is_same_live_vehicle(base, rvas, v.ptr, v.ent_id)));
+}
+
+/// Lists a vehicle spawned from the menu and marks it as ours to release on delete.
+fn register_spawned_vehicle(base: u64, rvas: &RvaTable, veh: u64) {
+    let Some(ent_id) = read_vehicle_entity_id(rvas, veh) else {
         return;
     };
-    // If local ped is seated inside `veh`, detach & step ped out safely 2.4m to the side first!
-    if read_current_vehicle(base, rvas) == Some(veh)
+    prune_spawned_vehicles(base, rvas);
+    let hash64 = read_entity_model_hash64(veh);
+    edit_spawned_vehicles(|l| push_spawned_vehicle(l, SpawnedVehicle { ent_id, hash64, ptr: veh }));
+    remember_menu_owned(MenuOwnedVehicle { ent_id, ptr: veh, claimed: false });
+}
+
+fn remember_menu_owned(veh: MenuOwnedVehicle) {
+    let mut owned = MENU_OWNED_VEHS.lock().unwrap_or_else(|e| e.into_inner());
+    upsert_menu_owned(&mut owned, veh);
+}
+
+fn upsert_menu_owned(list: &mut Vec<MenuOwnedVehicle>, veh: MenuOwnedVehicle) {
+    if let Some(cur) = list.iter_mut().find(|o| o.ptr == veh.ptr && o.ent_id == veh.ent_id) {
+        cur.claimed |= veh.claimed;
+        return;
+    }
+    list.retain(|o| o.ptr != veh.ptr);
+    list.push(veh);
+    let extra = list.len().saturating_sub(MAX_MENU_OWNED_VEHS);
+    list.drain(..extra);
+}
+
+/// The engine's own record that `ent_id` belongs (or belonged) to the player.
+fn is_vehicle_flagged_player_owned(base: u64, rvas: &RvaTable, ent_id: u32) -> bool {
+    let tc = read_vehicle_tracker_comp(base, rvas, ent_id);
+    (tc > 0x10000
+        && trainer::safe_read::<u32>((tc + 0xe0) as usize).is_some_and(|f| (f & 0x02) != 0))
+        || is_vehicle_owned_by_local_player(base, rvas, ent_id)
+}
+
+/// Call BEFORE the menu makes `veh` player-owned. A car that already was the player's (story car)
+/// is not remembered, so deleting it never takes it away from the save.
+fn note_menu_takes_ownership(base: u64, rvas: &RvaTable, veh: u64, claimed: bool) {
+    let Some(ent_id) = read_vehicle_entity_id(rvas, veh) else {
+        return;
+    };
+    let known = MENU_OWNED_VEHS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .iter()
+        .any(|o| o.ptr == veh && o.ent_id == ent_id);
+    if known || !is_vehicle_flagged_player_owned(base, rvas, ent_id) {
+        remember_menu_owned(MenuOwnedVehicle { ent_id, ptr: veh, claimed });
+    }
+}
+
+/// Undoes what `claim_vehicle_personal_ptr` / the driver-seat warp registered. Without this the
+/// engine keeps the deleted vehicle on record: its map icon stays and the car comes back.
+/// Returns `false` for vehicles the menu never took over.
+fn release_menu_vehicle_ownership(base: u64, rvas: &RvaTable, veh: u64, ent_id: u32) -> bool {
+    let entry = {
+        let mut owned = MENU_OWNED_VEHS.lock().unwrap_or_else(|e| e.into_inner());
+        owned
+            .iter()
+            .position(|o| o.ptr == veh && o.ent_id == ent_id)
+            .map(|i| owned.remove(i))
+    };
+    let Some(entry) = entry else {
+        return false;
+    };
+    if entry.claimed
+        && rvas.fn_set_entity_ownership != 0
         && let Some(ped) = read_local_ped(base, rvas)
+        && let Some(ped_id) = trainer::safe_read::<u32>((ped + rvas.ped_entity_id) as usize)
+        && ped_id != 0
     {
-        detach_ped_from_vehicle(base, rvas, ped);
-        if let Some((right, _f, _u, pos)) = trainer::read_entity_basis_and_pos(veh, rvas) {
-            let exit_pos = [pos[0] - right[0] * 2.4, pos[1] - right[1] * 2.4, pos[2] + 0.5];
-            let _ = teleport_entity_native(base, rvas, ped, exit_pos, None, true);
-        }
+        let req = EntityOwnershipReq::release_personal_vehicle(ped_id, ent_id);
+        let set_own: extern "system" fn(*const EntityOwnershipReq) =
+            unsafe { std::mem::transmute((base + rvas.fn_set_entity_ownership) as usize) };
+        set_own(&req);
     }
-    if let Ok(mut list) = PERSISTENT_SPAWNED_VEHS.try_lock() {
-        list.retain(|&v| v != veh);
+    if rvas.fn_set_veh_owned_by_player != 0
+        && let Some(vh) = get_entity_script_handle(base, rvas, veh)
+    {
+        let set_owned: extern "system" fn(*const trainer::ScriptHandle, u8) =
+            unsafe { std::mem::transmute((base + rvas.fn_set_veh_owned_by_player) as usize) };
+        set_owned(&vh, 0);
     }
+    let tc = read_vehicle_tracker_comp(base, rvas, ent_id);
+    if tc > 0x10000
+        && let Some(flags) = trainer::safe_read::<u32>((tc + 0xe0) as usize)
+        && (flags & 0x02) != 0
+    {
+        let _ = trainer::safe_write::<u32>((tc + 0xe0) as usize, flags & !0x02);
+    }
+    true
+}
+
+/// Queues the engine's own vehicle deletion (`DELETE_VEHICLE` helper, else `destroy_entity`).
+fn queue_vehicle_deletion(base: u64, rvas: &RvaTable, veh: u64) {
+    let _ = call_damage_proof(base, rvas, veh, false);
+    untrack_and_demote_spawned_vehicle(base, rvas, veh);
     if rvas.fn_delete_vehicle_helper != 0 {
-        // Engine `DELETE_VEHICLE` helper (`0x048846e0`): calls `CVehicle::SetPopType(veh, 5)`,
-        // clears occupants, and queues serialized destruction.
+        // `0x048846e0`: sets pop type 5, clears occupants and queues serialized destruction.
         let del_veh: extern "system" fn(u64) =
             unsafe { std::mem::transmute((base + rvas.fn_delete_vehicle_helper) as usize) };
         del_veh(veh);
@@ -32050,8 +32288,469 @@ fn apply_delete_current_vehicle(base: u64, rvas: &RvaTable) {
             unsafe { std::mem::transmute((base + rvas.fn_destroy_entity) as usize) };
         destroy(veh, 0);
     }
-    if DIAG_LAST_SPAWNED_VEH.load(Ordering::Relaxed) == veh {
-        DIAG_LAST_SPAWNED_VEH.store(0, Ordering::Relaxed);
+}
+
+/// Removes a vehicle for good: steps the player out, drops the ownership the menu gave it, deletes
+/// it and watches for a leftover map icon or a copy recreated by the engine.
+fn despawn_vehicle_completely(base: u64, rvas: &RvaTable, veh: u64) -> bool {
+    if (rvas.fn_delete_vehicle_helper == 0 && rvas.fn_destroy_entity == 0)
+        || !trainer::is_entity_live_in_pool(base, rvas, rvas.vehicle_pool, veh)
+    {
+        return false;
+    }
+    let ent_id = read_vehicle_entity_id(rvas, veh);
+    let hash64 = read_entity_model_hash64(veh);
+    let basis = trainer::read_entity_basis_and_pos(veh, rvas);
+    // Never let a queued retry touch a vehicle that is going away.
+    if let Ok(mut w) = PENDING_VEH_WARP.try_lock()
+        && w.is_some_and(|(v, _, _)| v == veh)
+    {
+        *w = None;
+    }
+    if let Ok(mut u) = PENDING_SPAWNED_VEH_UNLOCK.try_lock()
+        && u.is_some_and(|(v, _)| v == veh)
+    {
+        *u = None;
+    }
+    if read_current_vehicle(base, rvas) == Some(veh)
+        && let Some(ped) = read_local_ped(base, rvas)
+    {
+        detach_ped_from_vehicle(base, rvas, ped);
+        if let Some((right, _f, _u, pos)) = basis {
+            let exit_pos = [pos[0] - right[0] * 2.4, pos[1] - right[1] * 2.4, pos[2] + 0.5];
+            let _ = teleport_entity_native(base, rvas, ped, exit_pos, None, true);
+        }
+    }
+    let players_own = ent_id.is_some_and(|id| is_vehicle_flagged_player_owned(base, rvas, id));
+    let ours = ent_id.is_some_and(|id| release_menu_vehicle_ownership(base, rvas, veh, id));
+    // A story car keeps its icon: it is still the player's and the game brings it back.
+    if (ours || !players_own)
+        && let Some(id) = ent_id
+        && let Some((_, _, _, pos)) = basis
+    {
+        let known = same_model_vehicles_near(base, rvas, hash64, pos, id)
+            .into_iter()
+            .map(|(_, other)| other)
+            .collect();
+        let icons = read_map_icons(base, rvas, &[id]);
+        let mut icons_before: Vec<i32> = icons.iter().map(|i| i.handle).collect();
+        icons_before.sort_unstable();
+        let icons_on_car = icons
+            .iter()
+            .filter(|i| i.names_vehicle || (i.follows_entity && i.dist_to(pos) <= VEH_ICON_ON_CAR_RADIUS))
+            .map(|i| i.handle)
+            .collect();
+        let mut watch = VEH_DELETE_WATCH.lock().unwrap_or_else(|e| e.into_inner());
+        watch.push(VehDeleteWatch {
+            ent_ids: vec![id],
+            ptr: veh,
+            hash64,
+            pos,
+            known,
+            icons_before,
+            icons_on_car,
+            ticks_left: VEH_DELETE_WATCH_TICKS,
+            redeletes_left: 2,
+        });
+        HAS_VEH_DELETE_WATCH.store(true, Ordering::Release);
+    }
+    queue_vehicle_deletion(base, rvas, veh);
+    edit_spawned_vehicles(|l| l.retain(|v| v.ptr != veh));
+    for slot in [&DIAG_LAST_SPAWNED_VEH, &SP_LAST_SPAWNED_VEH_PTR, &LAST_PERSONAL_VEH_PTR] {
+        let _ = slot.compare_exchange(veh, 0, Ordering::AcqRel, Ordering::Relaxed);
+    }
+    log_veh_spawn_breadcrumb(&format!(
+        "delete veh=0x{veh:X} ent=0x{:X} hash64=0x{hash64:016X} released={ours} was_owned={players_own}",
+        ent_id.unwrap_or(0)
+    ));
+    true
+}
+
+fn same_model_vehicles_near(
+    base: u64,
+    rvas: &RvaTable,
+    hash64: u64,
+    pos: [f32; 3],
+    except_id: u32,
+) -> Vec<(u64, u32)> {
+    if hash64 == 0 {
+        return Vec::new();
+    }
+    trainer::find_nearby_entities_in_pool(
+        base,
+        rvas,
+        rvas.vehicle_pool,
+        pos,
+        VEH_DELETE_WATCH_RADIUS,
+        &[],
+        32,
+    )
+    .into_iter()
+    .filter(|&(_, v)| read_entity_model_hash64(v) == hash64)
+    .filter_map(|(_, v)| read_vehicle_entity_id(rvas, v).map(|id| (v, id)))
+    .filter(|&(_, id)| id != except_id)
+    .collect()
+}
+
+/// Whether a same-model vehicle near a deleted one is the engine's copy of it: registered to the
+/// player, not there before, and neither spawned from the menu nor being driven.
+pub(crate) fn is_recreated_vehicle_copy(
+    ent_id: u32,
+    player_owned: bool,
+    in_menu_list: bool,
+    is_current: bool,
+    known: &[u32],
+    deleted: &[u32],
+) -> bool {
+    player_owned
+        && !in_menu_list
+        && !is_current
+        && !known.contains(&ent_id)
+        && !deleted.contains(&ent_id)
+}
+
+fn step_veh_delete_watch(base: u64, rvas: &RvaTable) {
+    let mut jobs = {
+        let mut g = VEH_DELETE_WATCH.lock().unwrap_or_else(|e| e.into_inner());
+        std::mem::take(&mut *g)
+    };
+    let current = read_current_vehicle(base, rvas);
+    for job in &mut jobs {
+        job.ticks_left = job.ticks_left.saturating_sub(1);
+        if job.ticks_left % VEH_DELETE_WATCH_STEP != 0 {
+            continue;
+        }
+        if is_same_live_vehicle(base, rvas, job.ptr, job.ent_ids[0]) {
+            // Deletion is queued by the engine; ask again only if it is still there a second later.
+            if job.redeletes_left > 0
+                && job.ticks_left % 60 == 0
+                && job.ticks_left + 60 <= VEH_DELETE_WATCH_TICKS
+                && current != Some(job.ptr)
+            {
+                job.redeletes_left -= 1;
+                log_veh_spawn_breadcrumb(&format!("delete retry veh=0x{:X}", job.ptr));
+                queue_vehicle_deletion(base, rvas, job.ptr);
+            }
+            continue;
+        }
+        let listed = spawned_vehicles();
+        let current_id = current.and_then(|v| read_vehicle_entity_id(rvas, v));
+        if job.ent_ids.iter().any(|id| current_id == Some(*id) || listed.iter().any(|v| v.ent_id == *id)) {
+            // The engine gave this id to a new vehicle: its icon must stay.
+            job.ticks_left = 0;
+            continue;
+        }
+        let elapsed = VEH_DELETE_WATCH_TICKS - job.ticks_left;
+        let cleared = forget_last_driven_vehicle(base, rvas, &job.ent_ids);
+        if !cleared.is_empty() {
+            log_veh_spawn_breadcrumb(&format!("delete forgot last vehicle at {cleared:x?}"));
+        }
+        for (veh, id) in same_model_vehicles_near(base, rvas, job.hash64, job.pos, job.ent_ids[0]) {
+            if elapsed <= VEH_DELETE_COPY_TICKS
+                && job.ent_ids.len() < 6
+                && is_recreated_vehicle_copy(
+                    id,
+                    is_vehicle_flagged_player_owned(base, rvas, id),
+                    listed.iter().any(|v| v.ent_id == id),
+                    current == Some(veh),
+                    &job.known,
+                    &job.ent_ids,
+                )
+            {
+                remember_menu_owned(MenuOwnedVehicle { ent_id: id, ptr: veh, claimed: true });
+                let _ = release_menu_vehicle_ownership(base, rvas, veh, id);
+                queue_vehicle_deletion(base, rvas, veh);
+                job.ent_ids.push(id);
+                log_veh_spawn_breadcrumb(&format!("delete copy veh=0x{veh:X} ent=0x{id:X}"));
+            }
+        }
+        let icons = remove_deleted_vehicle_icons(base, rvas, job);
+        if icons > 0 {
+            log_veh_spawn_breadcrumb(&format!(
+                "delete removed {icons} map icon(s) ent=0x{:X}",
+                job.ent_ids[0]
+            ));
+        }
+        // 2 s, 10 s and 60 s after the deletion: what is still there, if anything.
+        if matches!(elapsed, 120 | 600 | 3600) {
+            log_icons_near_deleted_vehicle(base, rvas, job);
+        }
+    }
+    jobs.retain(|j| j.ticks_left > 0);
+    let mut g = VEH_DELETE_WATCH.lock().unwrap_or_else(|e| e.into_inner());
+    g.extend(jobs);
+    HAS_VEH_DELETE_WATCH.store(!g.is_empty(), Ordering::Release);
+}
+
+/// One live map icon, as needed to tell which ones belong to a deleted vehicle.
+#[derive(Clone, Copy, Debug)]
+struct MapIcon {
+    addr: u64,
+    handle: i32,
+    /// Follows an entity (neither a fixed point nor an area).
+    follows_entity: bool,
+    /// Placed and held by a mission/activity script.
+    scripted: bool,
+    /// Carries the entity id of one of the vehicles searched for.
+    names_vehicle: bool,
+    /// Every usable position found for it (engine getter first).
+    spots: [[f32; 3]; 4],
+}
+
+impl MapIcon {
+    /// Horizontal distance from `pos`; infinite when the icon has no usable position.
+    fn dist_to(&self, pos: [f32; 3]) -> f32 {
+        self.spots
+            .iter()
+            .filter(|p| is_usable_map_pos(**p) && (p[2] - pos[2]).abs() < 12.0)
+            .map(|p| (p[0] - pos[0]).hypot(p[1] - pos[1]))
+            .fold(f32::INFINITY, f32::min)
+    }
+}
+
+fn is_usable_map_pos(p: [f32; 3]) -> bool {
+    p.iter().all(|c| c.is_finite() && c.abs() < 100_000.0) && (p[0].abs() > 0.01 || p[1].abs() > 0.01)
+}
+
+/// An icon this close to the vehicle when it was deleted, and following an entity, was its icon.
+const VEH_ICON_ON_CAR_RADIUS: f32 = 2.5;
+/// The engine's "last vehicle" icon appears once the player is out, near where the car was.
+const VEH_ICON_LEFTOVER_RADIUS: f32 = 8.0;
+
+/// Whether an icon is what is left of a deleted vehicle. `was_on_car` / `is_new` compare with the
+/// icons present at deletion; `near_live` means a person or another vehicle stands right there.
+pub(crate) fn is_deleted_vehicle_icon(
+    names_vehicle: bool,
+    was_on_car: bool,
+    is_new: bool,
+    scripted: bool,
+    dist: f32,
+    near_live: bool,
+) -> bool {
+    names_vehicle
+        || (dist <= VEH_ICON_LEFTOVER_RADIUS && !near_live && (was_on_car || (is_new && !scripted)))
+}
+
+/// Reads the live map icons except areas, the compass and the player's waypoint.
+fn read_map_icons(base: u64, rvas: &RvaTable, ent_ids: &[u32]) -> Vec<MapIcon> {
+    let mut out = Vec::new();
+    if base <= 0x10000 || rvas.blip_pool == 0 {
+        return out;
+    }
+    let mut reader = trainer::FastSafeReader::new();
+    let pool = reader.read::<u64>((base + rvas.blip_pool) as usize).unwrap_or(0);
+    if pool <= 0x10000 {
+        return out;
+    }
+    let storage = reader.read::<u64>(pool as usize).unwrap_or(0);
+    let elem_size = u64::from(reader.read::<u32>((pool + 0x08) as usize).unwrap_or(0));
+    let max_cnt = reader.read::<u32>((pool + 0x0c) as usize).unwrap_or(0).min(4096);
+    let flags_ptr = reader.read::<u64>((pool + 0x28) as usize).unwrap_or(0);
+    let valid_mask = reader.read::<u32>((pool + 0x30) as usize).unwrap_or(0);
+    if storage <= 0x10000 || !(0x150..=0x1000).contains(&elem_size) || flags_ptr <= 0x10000 {
+        return out;
+    }
+    let vtbl = |rva: u64| if rva != 0 { base + rva } else { 0 };
+    let point_vtbl = vtbl(rvas.vtbl_blip_loc_point);
+    let radius_vtbl = vtbl(rvas.vtbl_blip_loc_radius);
+    let waypoint = read_live_user_waypoint_blip_ptr(base, rvas);
+    for i in 0..u64::from(max_cnt) {
+        let Some(fl) = reader.read::<u32>((flags_ptr + i * 4) as usize) else {
+            break;
+        };
+        if !is_fw_pool_slot_active(fl, valid_mask) {
+            continue;
+        }
+        let b = storage + i * elem_size;
+        if b == waypoint || reader.read::<u8>((b + 0x14a) as usize).unwrap_or(1) != 0 {
+            continue;
+        }
+        let style = reader.read::<u32>((b + 0x88) as usize).unwrap_or(0);
+        let handle = reader.read::<i32>((b + 0x140) as usize).unwrap_or(0);
+        if handle == 0 || style == BLIP_STYLE_COMPASS_A || style == BLIP_STYLE_COMPASS_B {
+            continue;
+        }
+        let loc = reader.read::<u64>((b + 0xb0) as usize).unwrap_or(0);
+        let loc_vtbl = if loc > 0x10000 {
+            reader.read::<u64>(loc as usize).unwrap_or(0)
+        } else {
+            0
+        };
+        if radius_vtbl != 0 && loc_vtbl == radius_vtbl {
+            continue;
+        }
+        let follows_entity = loc_vtbl > 0x10000 && point_vtbl != 0 && loc_vtbl != point_vtbl;
+        // The entity id sits either in the icon itself or in its location object.
+        let mut names_vehicle = false;
+        if !ent_ids.is_empty() {
+            let attached = if rvas.blip_attached_ent_handle_off != 0 {
+                rvas.blip_attached_ent_handle_off
+            } else {
+                0x110
+            };
+            let mut check = |addr: u64| {
+                names_vehicle |= reader
+                    .read::<u32>(addr as usize)
+                    .is_some_and(|id| is_valid_vehicle_entity_id(id) && ent_ids.contains(&id));
+            };
+            check(b + attached);
+            if follows_entity {
+                (0x08..0x40u64).step_by(4).for_each(|off| check(loc + off));
+            }
+        }
+        let mut spots = [[0.0f32; 3]; 4];
+        if rvas.fn_get_blip_coords != 0 {
+            let mut v4 = Align16F32x4([0.0; 4]);
+            let get_c: extern "system" fn(*mut Align16F32x4, i32) =
+                unsafe { std::mem::transmute((base + rvas.fn_get_blip_coords) as usize) };
+            get_c(&mut v4, handle);
+            spots[0] = [v4.0[0], v4.0[1], v4.0[2]];
+        }
+        let world_off = if rvas.blip_world_pos_off != 0 { rvas.blip_world_pos_off } else { 0x20 };
+        spots[1] = reader.read::<[f32; 3]>((b + world_off) as usize).unwrap_or_default();
+        spots[2] = reader.read::<[f32; 3]>((b + 0xd0) as usize).unwrap_or_default();
+        if loc > 0x10000 {
+            spots[3] = reader.read::<[f32; 3]>((loc + 0x10) as usize).unwrap_or_default();
+        }
+        out.push(MapIcon {
+            addr: b,
+            handle,
+            follows_entity,
+            scripted: reader.read::<u8>((b + 0x149) as usize).unwrap_or(0) > 0 && !follows_entity,
+            names_vehicle,
+            spots,
+        });
+    }
+    out
+}
+
+/// Destroys the icons a deleted vehicle left on the map (the marker in the world is the same icon).
+fn remove_deleted_vehicle_icons(base: u64, rvas: &RvaTable, job: &VehDeleteWatch) -> usize {
+    let mut removed = 0;
+    for icon in read_map_icons(base, rvas, &job.ent_ids) {
+        let dist = icon.dist_to(job.pos);
+        let near_live = !icon.names_vehicle
+            && dist <= VEH_ICON_LEFTOVER_RADIUS
+            && [rvas.ped_pool, rvas.vehicle_pool].into_iter().any(|pool| {
+                icon.spots.iter().filter(|p| is_usable_map_pos(**p)).any(|&p| {
+                    trainer::find_nearby_entities_in_pool(base, rvas, pool, p, 1.5, &[job.ptr], 1)
+                        .first()
+                        .is_some()
+                })
+            });
+        if is_deleted_vehicle_icon(
+            icon.names_vehicle,
+            job.icons_on_car.contains(&icon.handle),
+            job.icons_before.binary_search(&icon.handle).is_err(),
+            icon.scripted,
+            dist,
+            near_live,
+        ) {
+            destroy_native_blip_direct(base, rvas, icon.handle);
+            removed += 1;
+        }
+    }
+    removed
+}
+
+/// Drops the deleted vehicle from the player's own records, where the engine keeps the last vehicle
+/// driven. Only exact 32-bit entity ids are replaced, with the engine's "no entity" id. Returns the
+/// `(record, offset)` pairs cleared: record 0 is the ped vehicle component, 1 is `CPlayerInfo`.
+fn forget_last_driven_vehicle(base: u64, rvas: &RvaTable, ent_ids: &[u32]) -> Vec<(u8, u64)> {
+    const NO_ENTITY: u32 = 0x1_FFFF;
+    let mut cleared = Vec::new();
+    let Some(ped) = read_local_ped(base, rvas) else {
+        return cleared;
+    };
+    // Sizes stop right after the last field known to belong to each record.
+    let mut records = Vec::with_capacity(2);
+    if rvas.fn_get_ped_seat_warp_comp != 0 {
+        let get_comp: extern "system" fn(u64) -> u64 =
+            unsafe { std::mem::transmute((base + rvas.fn_get_ped_seat_warp_comp) as usize) };
+        records.push((0u8, get_comp(ped), 0x8a0u64));
+    }
+    if rvas.fn_get_player_info_ecs != 0
+        && let Some(ped_id) = trainer::safe_read::<u32>((ped + rvas.ped_entity_id) as usize)
+        && ped_id != 0
+    {
+        let get_pi: extern "system" fn(u32) -> u64 =
+            unsafe { std::mem::transmute((base + rvas.fn_get_player_info_ecs) as usize) };
+        records.push((1u8, get_pi(ped_id), 0x10a8u64));
+    }
+    for (which, start, size) in records {
+        if start <= 0x10000 {
+            continue;
+        }
+        for off in (0..size).step_by(4) {
+            let addr = (start + off) as usize;
+            if trainer::safe_read::<u32>(addr)
+                .is_some_and(|id| is_valid_vehicle_entity_id(id) && ent_ids.contains(&id))
+                && trainer::safe_write::<u32>(addr, NO_ENTITY)
+            {
+                cleared.push((which, off));
+            }
+        }
+    }
+    cleared
+}
+
+/// Writes what is still on the map around a deleted vehicle, so a leftover can be identified from
+/// `kirito_proxy.log`.
+fn log_icons_near_deleted_vehicle(base: u64, rvas: &RvaTable, job: &VehDeleteWatch) {
+    if !crate::proxy_log_enabled() {
+        return;
+    }
+    let hex = |addr: u64, len: u64| {
+        (0..len)
+            .step_by(4)
+            .map(|o| format!("{:08x}", trainer::safe_read::<u32>((addr + o) as usize).unwrap_or(0)))
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let after_s = (VEH_DELETE_WATCH_TICKS - job.ticks_left) / 60;
+    let mut near: Vec<_> = read_map_icons(base, rvas, &job.ent_ids)
+        .into_iter()
+        .map(|i| (i.dist_to(job.pos), i))
+        .filter(|(d, _)| *d <= 20.0)
+        .collect();
+    near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    log_veh_spawn_breadcrumb(&format!(
+        "delete check ent=0x{:X} after={after_s}s icons_within_20m={}",
+        job.ent_ids[0],
+        near.len()
+    ));
+    for (dist, i) in near.into_iter().take(6) {
+        let loc = trainer::safe_read::<u64>((i.addr + 0xb0) as usize).unwrap_or(0);
+        let vt = trainer::safe_read::<u64>(loc as usize).unwrap_or(0).wrapping_sub(base);
+        log_veh_spawn_breadcrumb(&format!(
+            "  icon h=0x{:X} dist={dist:.1} entity={} script={} new={} loc_vtbl=0x{vt:X} loc=[{}] blip80=[{}]",
+            i.handle,
+            i.follows_entity,
+            i.scripted,
+            job.icons_before.binary_search(&i.handle).is_err(),
+            hex(loc, 0x40),
+            hex(i.addr + 0x80, 0xd0),
+        ));
+    }
+}
+
+fn delete_spawned_vehicle(base: u64, rvas: &RvaTable, ent_id: u32) {
+    prune_spawned_vehicles(base, rvas);
+    if let Some(v) = spawned_vehicles().into_iter().find(|v| v.ent_id == ent_id) {
+        let _ = despawn_vehicle_completely(base, rvas, v.ptr);
+    }
+}
+
+fn delete_all_spawned_vehicles(base: u64, rvas: &RvaTable) {
+    prune_spawned_vehicles(base, rvas);
+    for v in spawned_vehicles() {
+        let _ = despawn_vehicle_completely(base, rvas, v.ptr);
+    }
+}
+
+fn apply_delete_current_vehicle(base: u64, rvas: &RvaTable) {
+    if let Some(veh) = active_or_last_vehicle(base, rvas) {
+        let _ = despawn_vehicle_completely(base, rvas, veh);
     }
 }
 
@@ -120377,6 +121076,45 @@ mod tests {
     }
 
     #[test]
+    fn spawned_vehicle_list_and_delete_watch_rules() {
+        let v = |id: u32, ptr: u64| SpawnedVehicle { ent_id: id, hash64: 1, ptr };
+        let mut l = Vec::new();
+        push_spawned_vehicle(&mut l, v(1, 0x20000));
+        push_spawned_vehicle(&mut l, v(2, 0x30000));
+        push_spawned_vehicle(&mut l, v(3, 0x20000)); // pool slot reused by a new car
+        assert_eq!(l.iter().map(|x| x.ent_id).collect::<Vec<_>>(), [2, 3]);
+        for i in 0..100u32 {
+            push_spawned_vehicle(&mut l, v(10 + i, 0x40000 + u64::from(i)));
+        }
+        assert_eq!(l.len(), MAX_SPAWNED_VEH_LIST);
+        assert_eq!(l.last().unwrap().ent_id, 109);
+
+        let mut o = Vec::new();
+        upsert_menu_owned(&mut o, MenuOwnedVehicle { ent_id: 1, ptr: 0x20000, claimed: true });
+        upsert_menu_owned(&mut o, MenuOwnedVehicle { ent_id: 1, ptr: 0x20000, claimed: false });
+        assert!(o.len() == 1 && o[0].claimed, "warping in must not forget a claim");
+        upsert_menu_owned(&mut o, MenuOwnedVehicle { ent_id: 9, ptr: 0x20000, claimed: false });
+        assert!(o.len() == 1 && !o[0].claimed, "a new car in the same slot starts clean");
+
+        // Only the engine's own copy goes: never traffic, menu spawns, the driven car or old ones.
+        assert!(is_recreated_vehicle_copy(5, true, false, false, &[1], &[2]));
+        assert!(!is_recreated_vehicle_copy(5, false, false, false, &[1], &[2]));
+        assert!(!is_recreated_vehicle_copy(5, true, true, false, &[1], &[2]));
+        assert!(!is_recreated_vehicle_copy(5, true, false, true, &[1], &[2]));
+        assert!(!is_recreated_vehicle_copy(5, true, false, false, &[5], &[2]));
+        assert!(!is_recreated_vehicle_copy(5, true, false, false, &[1], &[5]));
+
+        // Icons: (names_vehicle, was_on_car, is_new, scripted, dist, near_live)
+        assert!(is_deleted_vehicle_icon(true, false, false, false, f32::INFINITY, false));
+        assert!(is_deleted_vehicle_icon(false, true, false, false, 0.5, false));
+        assert!(is_deleted_vehicle_icon(false, false, true, false, 6.0, false), "last vehicle icon");
+        assert!(!is_deleted_vehicle_icon(false, false, false, false, 0.5, false), "shop already there");
+        assert!(!is_deleted_vehicle_icon(false, false, true, true, 0.5, false), "mission point");
+        assert!(!is_deleted_vehicle_icon(false, true, false, false, 0.5, true), "person on the spot");
+        assert!(!is_deleted_vehicle_icon(false, true, true, false, 30.0, false), "icon moved away");
+    }
+
+    #[test]
     fn v361_wave6_core_engine_fixes_unit_tests() {
         // 1. `@zenochy` Combat Focus / RPG Attribute level-to-rank scaling:
         //    Menu `Lv. 10` on `0..100` attributes MUST map to `100` (NOT raw `10` which broke Combat Focus!).
@@ -120415,6 +121153,8 @@ mod tests {
 
         // 4. `#63` EntityOwnershipReq layout (`20` bytes, `own_type = 64`, `active = 1`, `flag_10 = 1`):
         assert_eq!(std::mem::size_of::<EntityOwnershipReq>(), 20);
+        let rel = EntityOwnershipReq::release_personal_vehicle(0x0046_0001, 0x0044_0081);
+        assert_eq!((rel.owner_eid, rel.entity_eid, rel.own_type, rel.active), (0x0046_0001, 0x0044_0081, 64, 0));
         let req = EntityOwnershipReq::personal_vehicle(0x0046_0001, 0x0044_0081);
         assert_eq!(req.owner_eid, 0x0046_0001);
         assert_eq!(req.entity_eid, 0x0044_0081);
@@ -120424,6 +121164,11 @@ mod tests {
 
         // 5. `#1170` Seatless trailer / traincar warp guard:
         assert!(is_vehicle_seatless_for_warp(Some(14), true, Some(0), Some(-1), Some(-1)));
+        // Seats not built yet on frame 0: keep retrying, unless it is a trailer or a bad pointer.
+        assert!(should_retry_veh_warp(0x20000, Some(0)));
+        assert!(should_retry_veh_warp(0x20000, None));
+        assert!(!should_retry_veh_warp(0x20000, Some(14)));
+        assert!(!should_retry_veh_warp(0, Some(0)));
         assert!(is_vehicle_seatless_for_warp(Some(0), false, None, None, None));
         assert!(is_vehicle_seatless_for_warp(Some(0), true, Some(0), Some(-1), Some(-1)));
         assert!(is_vehicle_seatless_for_warp(Some(0), true, None, Some(-1), Some(-1)));

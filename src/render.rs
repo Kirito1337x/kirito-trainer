@@ -24,9 +24,6 @@ use windows::Win32::Graphics::Gdi::{
 };
 use windows::core::PCWSTR;
 
-/// Finestra grafica dell'installer (`kirito-installer.exe`).
-pub(crate) mod installer;
-
 use super::config::{MenuFont, Rgba};
 use super::menu::{
     Action, ItemRight, MENU_MAXOP, MenuItem, KiritoState, SubmenuId, TextPromptKind,
@@ -757,6 +754,12 @@ fn load_image_via_gdiplus(path: &Path) -> Option<DecodedHeaderImage> {
         let _ = (api.dispose_image)(bitmap);
     }
     result
+}
+
+/// Foto `.jpg` delle anteprime: larghezza, altezza e pixel opachi `0xFFRRGGBB`.
+pub(crate) fn load_jpg(path: &Path) -> Option<(usize, usize, Vec<u32>)> {
+    let img = load_image_via_gdiplus(path)?;
+    Some((img.width, img.height, img.pixels))
 }
 
 /// Decodes a custom `.png` / `.jpg` / `.jpeg` header banner into straight-alpha `0xAARRGGBB` pixels:
@@ -4301,7 +4304,8 @@ fn detect_menu_icon(item: &MenuItem, current_sub: SubmenuId) -> Option<MenuIcon>
             | SubmenuId::VehicleDoors
             | SubmenuId::VehiclePhysics
             | SubmenuId::VehicleDrivingAi
-            | SubmenuId::VehicleOwnership => MenuIcon::Vehicle,
+            | SubmenuId::VehicleOwnership
+            | SubmenuId::VehicleDelete => MenuIcon::Vehicle,
             SubmenuId::SavedVehicles | SubmenuId::VehicleLscMods => MenuIcon::Garage,
             SubmenuId::TeleportOptions
             | SubmenuId::WaypointManager
@@ -7850,7 +7854,9 @@ impl KiritoRenderer {
             };
             let max_h = (((CARD_H as f32) * card_scale).round() as i32)
                 .clamp(256, CANVAS_H as i32 - 128);
-            let max_w = (((CARD_W as f32) * card_scale).round() as i32).clamp(200, 420);
+            // Le foto orizzontali (vestiti, animali, scene) hanno bisogno di piu' larghezza.
+            let (base_w, limit_w) = if src_w > src_h { (440.0, 560) } else { (CARD_W as f32, 420) };
+            let max_w = ((base_w * card_scale).round() as i32).clamp(200, limit_w);
             let mut img_w = max_w;
             let mut img_h = ((img_w as f32) / aspect).round() as i32;
             if img_h > max_h {
@@ -8022,6 +8028,20 @@ impl KiritoRenderer {
                     Rgba::new(26, 34, 52, 255),
                     Rgba::new(14, 19, 32, 255),
                     true,
+                );
+                // Un riquadro vuoto sembra un errore: si dice che la foto manca.
+                let msg = crate::i18n::tr("No picture yet");
+                let (mw, mh) = self.text.measure(&msg, MenuFont::Arial, 14, false);
+                self.text.draw(
+                    &mut self.canvas,
+                    &msg,
+                    ix + (PREVIEW_W as i32 - mw) / 2,
+                    iy + (PREVIEW_H as i32 - mh) / 2,
+                    MenuFont::Arial,
+                    14,
+                    false,
+                    pal.break_text,
+                    None,
                 );
             }
             self.canvas.stroke_rounded_rect(
@@ -13535,7 +13555,9 @@ mod tests {
         let _ = crate::i18n::set_language("en");
         let mut renderer = KiritoRenderer::new();
         renderer.suppress_external_hud_overlays = true;
-        let mut state = KiritoState::new();
+        // Cartella vuota: niente impostazioni lasciate da altri test nelle immagini.
+        let clean = tempfile::tempdir().expect("temp dir");
+        let mut state = KiritoState::new_in_dir(clean.path().to_path_buf());
         state.toasts.clear();
         state.is_open = true;
         state.cfg.display_fps = false;
@@ -13567,6 +13589,70 @@ mod tests {
                     .expect("write png");
                 std::thread::sleep(std::time::Duration::from_millis(1400));
             }
+        }
+    }
+
+    /// Il menu con le foto di veicoli, personaggi, animali e vestiti prese da `anteprime\`:
+    /// `KIRITO_SNAPSHOT_DIR=... cargo test --lib kirito_previews_snapshot -- --ignored`
+    #[test]
+    #[ignore]
+    fn kirito_previews_snapshot() {
+        use crate::previews::PreviewKind;
+        let Ok(dir) = std::env::var("KIRITO_SNAPSHOT_DIR") else {
+            return;
+        };
+        let _global_guard = crate::TEST_INPUT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _i18n_guard = crate::i18n::test_lock();
+        let _ = crate::i18n::set_language("en");
+        let clean = tempfile::tempdir().expect("temp dir");
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("anteprime");
+        for folder in ["vehicles", "peds", "clothes"] {
+            let to = clean.path().join("Previews").join(folder);
+            std::fs::create_dir_all(&to).expect("previews dir");
+            for f in std::fs::read_dir(src.join(folder)).expect("anteprime").flatten() {
+                std::fs::copy(f.path(), to.join(f.file_name())).expect("copy");
+            }
+        }
+        let mut state = KiritoState::new_in_dir(clean.path().to_path_buf());
+        state.toasts.clear();
+        state.is_open = true;
+        state.cfg.display_fps = false;
+        for (name, kind, slug, hash, sub, op) in [
+            ("veicoli", PreviewKind::Vehicle, "8f_drafter", "", SubmenuId::VehicleSpawner, 6),
+            ("personaggi", PreviewKind::Ped, "", "50a55e5898ce0814", SubmenuId::PedSpawner, 2),
+            ("storia", PreviewKind::Ped, "", "1ac332332a7e7c3f", SubmenuId::PedSpawner, 3),
+            ("vestiti", PreviewKind::Clothing, "tanktopcasual_fr1_026_slim_un_full", "", SubmenuId::WardrobeItemsBrowser, 14),
+        ] {
+            state.current_sub = sub;
+            state.current_op = op;
+            let spec = PreviewSpec {
+                kind,
+                title: if name == "veicoli" { "Obey 8F Drafter".to_owned() } else { name.to_owned() },
+                subtitle: if name == "veicoli" { "Super".to_owned() } else { String::new() },
+                badge: String::new(),
+                exact_slug: slug.to_owned(),
+                hash_hex: hash.to_owned(),
+                category_slug: String::new(),
+            };
+            let mut renderer = KiritoRenderer::new();
+            renderer.suppress_external_hud_overlays = true;
+            renderer.render(&state);
+            let m = menu_panel_metrics(&state.cfg, MENU_MAXOP);
+            let t = std::time::Instant::now();
+            renderer.draw_preview_card(&state, &spec, m.menu_x, m.header_y, m.menu_w);
+            eprintln!("{name}: {:.1} ms", t.elapsed().as_secs_f64() * 1000.0);
+            let (w, h) = (renderer.canvas.phys_w, renderer.canvas.phys_h);
+            let cw = w * 3 / 5;
+            let mut rgba = Vec::with_capacity(cw * h * 4);
+            for y in 0..h {
+                for p in &renderer.canvas.pixels[y * w..y * w + cw] {
+                    let inv = 255 - (p >> 24);
+                    let ch = |s: u32| (((p >> s) & 0xFF) + 40 * inv / 255).min(255) as u8;
+                    rgba.extend_from_slice(&[ch(16), ch(8), ch(0), 255]);
+                }
+            }
+            let path = std::path::Path::new(&dir).join(format!("foto_{name}.png"));
+            crate::previews::write_rgba_png(&path, cw as u32, h as u32, &rgba).expect("write png");
         }
     }
 
@@ -13616,34 +13702,6 @@ mod tests {
             });
             state.menu_anim = None;
         }
-    }
-
-    #[test]
-    #[ignore]
-    fn kirito_installer_snapshot() {
-        let Ok(dir) = std::env::var("KIRITO_SNAPSHOT_DIR") else {
-            return;
-        };
-        let _guard = crate::TEST_INPUT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let d = std::path::Path::new(&dir);
-        if let Some(gh) = std::env::var_os("KIRITO_README_SHOTS") {
-            let g = std::path::PathBuf::from(gh);
-            installer::snapshot(&g.join("launcher-install.png"), 0, 0, Some(r"C:\Games\VODKA"));
-            installer::snapshot(&g.join("launcher-theme.png"), 0, 6, Some(r"C:\Games\VODKA"));
-            installer::snapshot(&g.join("launcher-controls.png"), 0, 7, Some(r"C:\Games\VODKA"));
-            installer::snapshot(&g.join("launcher-news.png"), 0, 8, Some(r"C:\Games\VODKA"));
-            return;
-        }
-        installer::snapshot(&d.join("installer_0_vuoto.png"), 0, 0, None);
-        installer::snapshot(&d.join("installer_1_scelta.png"), 0, 0, Some(r"C:\Games\VODKA"));
-        installer::snapshot(&d.join("installer_2_lavoro.png"), 0, 1, Some(r"C:\Games\VODKA"));
-        installer::snapshot(&d.join("installer_3_fatto.png"), 0, 2, Some(r"C:\Games\VODKA"));
-        installer::snapshot(&d.join("installer_4_errore.png"), 2, 3, Some(r"D:\Giochi"));
-        installer::snapshot(&d.join("installer_5_tema_neve.png"), 4, 0, Some(r"C:\Games\VODKA"));
-        installer::snapshot(&d.join("installer_6_scheda_tema.png"), 0, 6, Some(r"C:\Games\VODKA"));
-        installer::snapshot(&d.join("installer_7_scheda_comandi.png"), 0, 7, Some(r"C:\Games\VODKA"));
-        installer::snapshot(&d.join("installer_8_scheda_novita.png"), 0, 8, Some(r"C:\Games\VODKA"));
-        installer::export_icon(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/kirito/installer.ico"), &d.join("icona_anteprima.png"));
     }
 
     #[test]

@@ -11,7 +11,7 @@ resolver = "3"
 
 [package]
 name = "kirito-menu"
-version = "1.0.0"
+version = "1.0.8"
 edition = "2024"
 rust-version = "1.88"
 license-file = "LICENSE"
@@ -27,16 +27,11 @@ path = "src/lib.rs"
 name = "kirito-preview"
 path = "src/main.rs"
 
-[[bin]]
-name = "kirito-installer"
-path = "src/installer_main.rs"
-
 [features]
 default = []
 live-verify = []
 
 [dependencies]
-anyhow = "1.0"
 tracing = "0.1"
 zlib-rs = { version = "0.6", default-features = false, features = ["std"] }
 

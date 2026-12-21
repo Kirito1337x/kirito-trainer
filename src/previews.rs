@@ -37,6 +37,8 @@ pub enum PreviewKind {
     Ped,
     Prop,
     Weather,
+    /// Capi del guardaroba, indossati da Jason o Lucia.
+    Clothing,
 }
 
 impl PreviewKind {
@@ -47,6 +49,7 @@ impl PreviewKind {
             Self::Ped => "peds",
             Self::Prop => "props",
             Self::Weather => "weathers",
+            Self::Clothing => "clothes",
         }
     }
 
@@ -57,6 +60,7 @@ impl PreviewKind {
             Self::Ped => "PED / MODEL PREVIEW",
             Self::Prop => "SPOONER PROP PREVIEW",
             Self::Weather => "WEATHER PREVIEW",
+            Self::Clothing => "CLOTHING PREVIEW",
         }
     }
 }
@@ -71,6 +75,26 @@ pub struct PreviewSpec {
     pub exact_slug: String,
     pub hash_hex: String,
     pub category_slug: String,
+}
+
+/// Modello 3D di un capo del guardaroba, che e' anche il nome della sua foto. `None` se la foto
+/// non c'e'. Piu' colori dello stesso capo condividono modello e foto.
+pub fn clothes_model(item_hash: u32) -> Option<&'static str> {
+    static MODELS: std::sync::OnceLock<HashMap<u32, &'static str>> = std::sync::OnceLock::new();
+    MODELS
+        .get_or_init(|| {
+            include_str!("../data/game/clothes-models.txt")
+                .lines()
+                .filter(|l| !l.starts_with('#'))
+                .flat_map(|l| {
+                    let mut words = l.split_whitespace();
+                    let model = words.next().unwrap_or_default();
+                    words.filter_map(move |h| Some((u32::from_str_radix(h, 16).ok()?, model)))
+                })
+                .collect()
+        })
+        .get(&item_hash)
+        .copied()
 }
 
 /// Normalizes any display name (`"Apex '95 Bison 900"`, `"Bikes & Cycles"`) into a clean
@@ -508,6 +532,12 @@ impl PreviewCache {
         stuff_dir: &Path,
         spec: &PreviewSpec,
     ) -> Option<PathBuf> {
+        // Personaggi, animali e vestiti: foto grandi, verticali o orizzontali, in `Previews/`.
+        if matches!(spec.kind, PreviewKind::Ped | PreviewKind::Clothing) {
+            let base = stuff_dir.join("Previews").join(spec.kind.folder());
+            let name = if spec.hash_hex.is_empty() { &spec.exact_slug } else { &spec.hash_hex };
+            return self.pick_card(png_or_jpg(vec![base.join(format!("{name}.png"))]));
+        }
         if !matches!(spec.kind, PreviewKind::Vehicle | PreviewKind::Weapon) {
             return None;
         }
@@ -580,6 +610,11 @@ impl PreviewCache {
             }
         }
 
+        self.pick_card(candidates)
+    }
+
+    /// Primo file esistente e leggibile tra i candidati, tenuto in memoria.
+    fn pick_card(&mut self, candidates: Vec<PathBuf>) -> Option<PathBuf> {
         let mut chosen: Option<PathBuf> = None;
         for cand in candidates {
             if let Some((_, cached)) = self.card_entries.get(&cand) {
@@ -608,7 +643,7 @@ impl PreviewCache {
             *entry_tick = tick;
         } else {
             self.evict_card_lru_if_full();
-            let decoded = load_png_native(&chosen, CARD_MAX_DECODE_DIM);
+            let decoded = load_picture(&chosen, CARD_MAX_DECODE_DIM);
             self.card_entries.insert(chosen.clone(), (tick, decoded));
         }
         if self
@@ -646,6 +681,7 @@ impl PreviewCache {
     /// 1. `Previews/<folder>/<exact_slug>.png`
     /// 2. `Previews/<folder>/<hash_hex>.png`
     /// 3. `Previews/<folder>/0x<hash_hex>.png`
+    /// 4. vehicles only: the English catalog name of `hash_hex`, then a word match on either name
     /// Generic category/default fallback PNGs (`<category_slug>.png`, `default.png`) are intentionally
     /// omitted so legacy AI placeholder art never displays — only real per-item `Cards/` portraits
     /// or user-captured per-item snapshots render.
@@ -666,14 +702,24 @@ impl PreviewCache {
         }
 
         let mut chosen: Option<PathBuf> = None;
-        // ultima possibilita' (solo veicoli): file con il nome senza/con la marca davanti
-        if spec.kind == PreviewKind::Vehicle && !spec.exact_slug.is_empty() {
+        // Solo veicoli: il gioco da' il nome tradotto ("... decappottabile"), i file hanno quello inglese.
+        // Prima il nome inglese del catalogo, poi quello mostrato; anche senza/con la marca davanti.
+        if spec.kind == PreviewKind::Vehicle {
+            let english = crate::names::parse_hash64(&spec.hash_hex)
+                .and_then(crate::names::lookup_vehicle)
+                .map(|n| slugify(&n))
+                .unwrap_or_default();
+            if !english.is_empty() && english != spec.exact_slug {
+                candidates.push(base.join(format!("{english}.png")));
+            }
             let slugs = self.veh_folder_slugs.get_or_insert_with(|| list_png_slugs(&base));
-            if let Some(f) = fuzzy_vehicle_slug(&spec.exact_slug, slugs) {
-                candidates.push(base.join(format!("{f}.png")));
+            for name in [&english, &spec.exact_slug] {
+                if let Some(f) = fuzzy_vehicle_slug(name, slugs) {
+                    candidates.push(base.join(format!("{f}.png")));
+                }
             }
         }
-        for cand in candidates {
+        for cand in png_or_jpg(candidates) {
             if let Some((_, cached)) = self.entries.get(&cand) {
                 if cached.is_some() {
                     chosen = Some(cand);
@@ -700,22 +746,61 @@ impl PreviewCache {
             *entry_tick = tick;
         } else {
             self.evict_lru_if_full();
-            let decoded = load_png_backdrop(&chosen, PREVIEW_W, PREVIEW_H);
+            let decoded = if is_jpg(&chosen) {
+                load_picture(&chosen, CARD_MAX_DECODE_DIM).map(|(w, h, px)| {
+                    if (w, h) == (PREVIEW_W, PREVIEW_H) {
+                        return px;
+                    }
+                    (0..PREVIEW_W * PREVIEW_H)
+                        .map(|i| px[(i / PREVIEW_W * h / PREVIEW_H) * w + i % PREVIEW_W * w / PREVIEW_W])
+                        .collect()
+                })
+            } else {
+                load_png_backdrop(&chosen, PREVIEW_W, PREVIEW_H)
+            };
             self.entries.insert(chosen.clone(), (tick, decoded));
         }
         self.entries.get(&chosen)?.1.as_deref()
     }
 }
 
-/// Elenca i nomi (senza `.png`, minuscoli) dei PNG di una cartella.
+fn is_jpg(path: &Path) -> bool {
+    path.extension().is_some_and(|e| e.eq_ignore_ascii_case("jpg"))
+}
+
+/// Le anteprime del pacchetto sono JPEG (pesano molto meno), quelle scattate in gioco PNG:
+/// per ogni nome si prova prima il PNG, cosi' la foto dell'utente vince.
+fn png_or_jpg(candidates: Vec<PathBuf>) -> Vec<PathBuf> {
+    candidates
+        .into_iter()
+        .flat_map(|png| {
+            let jpg = png.with_extension("jpg");
+            [png, jpg]
+        })
+        .collect()
+}
+
+/// Legge una foto PNG o JPEG alla sua dimensione.
+fn load_picture(path: &Path, max_dim: usize) -> Option<(usize, usize, Vec<u32>)> {
+    if !is_jpg(path) {
+        return load_png_native(path, max_dim);
+    }
+    let (w, h, px) = super::render::load_jpg(path)?;
+    (w > 0 && h > 0 && w <= max_dim && h <= max_dim && px.len() == w * h).then_some((w, h, px))
+}
+
+/// Elenca i nomi (senza estensione, minuscoli) delle foto `.png` e `.jpg` di una cartella.
 fn list_png_slugs(dir: &Path) -> Vec<String> {
     let Ok(rd) = std::fs::read_dir(dir) else {
         return Vec::new();
     };
     rd.filter_map(|e| e.ok())
         .filter_map(|e| e.file_name().to_str().map(str::to_owned))
-        .filter(|n| n.len() > 4 && n[n.len() - 4..].eq_ignore_ascii_case(".png"))
-        .map(|n| n[..n.len() - 4].to_ascii_lowercase())
+        .map(|n| n.to_ascii_lowercase())
+        .filter_map(|n| {
+            let slug = n.strip_suffix(".png").or_else(|| n.strip_suffix(".jpg"))?;
+            (!slug.is_empty()).then(|| slug.to_owned())
+        })
         .collect()
 }
 
@@ -754,7 +839,9 @@ pub fn fuzzy_vehicle_slug<'a>(name: &str, files: &'a [String]) -> Option<&'a str
             if best_sub.is_none_or(|(_, k)| ft.len() > k) {
                 best_sub = Some((f.as_str(), ft.len()));
             }
-        } else if n.iter().all(|w| ft.contains(w)) && best_sup.is_none_or(|(_, k)| ft.len() < k) {
+        } else if !is_trailer // "Trailer" da solo non deve prendere la foto di un altro
+            && n.iter().all(|w| ft.contains(w))
+            && best_sup.is_none_or(|(_, k)| ft.len() < k) {
             best_sup = Some((f.as_str(), ft.len()));
         }
     }

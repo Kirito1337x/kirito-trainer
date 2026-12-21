@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 /// Lock-free atomic flag read by `lib.rs` / `proxy/src/lib.rs` input hooks to block ALL game
-/// keyboard, mouse & controller input while Kirito is open (`default = true`, persisted in `kiritoConfig.ini`).
-pub static BLOCK_ALL_GAME_INPUT_WHILE_OPEN: AtomicBool = AtomicBool::new(true);
+/// keyboard, mouse & controller input while Kirito is open (`default = false`, persisted in `kiritoConfig.ini`).
+pub static BLOCK_ALL_GAME_INPUT_WHILE_OPEN: AtomicBool = AtomicBool::new(false);
 
 /// `#60`: Lock-free master toggle for ALL controller hooks & polling (`default = true`).
 /// When `false` (Keyboard-Only Mode), `proxy/src/lib.rs` skips installing XInput / HID / CreateFileW
@@ -1699,7 +1699,7 @@ impl Default for KiritoConfig {
             animal_jump: true,
             r3_random_voice: false,
             no_hit_reactions: false,
-            block_all_game_input_while_open: true,
+            block_all_game_input_while_open: false,
             pad_open_combo_enabled: true,
             pad_open_combo_mask: PAD_OPEN_COMBO_DEFAULT,
             pad_open_combo_trigger: 0,
@@ -5023,16 +5023,16 @@ mod tests {
     fn v312_block_all_input_and_disable_cinematic_slowmo_round_trip() {
         let _guard = crate::TEST_INPUT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let mut cfg = KiritoConfig::default();
-        assert!(cfg.block_all_game_input_while_open);
+        assert!(!cfg.block_all_game_input_while_open);
         assert!(!cfg.disable_cinematic_slowmo);
 
-        cfg.block_all_game_input_while_open = false;
+        cfg.block_all_game_input_while_open = true;
         cfg.disable_cinematic_slowmo = true;
         let ini = cfg.format_ini();
-        assert!(ini.contains("block_all_game_input_while_open = false"));
+        assert!(ini.contains("block_all_game_input_while_open = true"));
         assert!(ini.contains("disable_cinematic_slowmo = true"));
         let parsed = KiritoConfig::parse_ini(&ini);
-        assert!(!parsed.block_all_game_input_while_open);
+        assert!(parsed.block_all_game_input_while_open);
         assert!(parsed.disable_cinematic_slowmo);
 
         set_block_all_game_input_while_open(false);

@@ -19,4 +19,3 @@ crates/*/target/
 
 # anteprime veicoli (foto locali, entrano solo nella cartella d'installazione)
 /anteprime/
-data/game/rvas.json

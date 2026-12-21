@@ -2,14 +2,14 @@
   KIRITO TRAINER: compila e aggiorna il menu nel gioco in un colpo solo.
 
   Uso:
-    .\tools\aggiorna.ps1                  # compila (release) e copia dxgi.dll + lingue nella cartella del gioco
+    .\tools\aggiorna.ps1                  # compila (release) e copia version.dll + lingue nella cartella del gioco
     .\tools\aggiorna.ps1 -Asset           # prima rigenera banner/logo animati dalle GIF in E:\logo
     .\tools\aggiorna.ps1 -Anteprima       # compila e apre l'anteprima su desktop (niente gioco)
     .\tools\aggiorna.ps1                  # copia anche le anteprime veicoli di out\anteprime (vedi importa-anteprime.ps1)
   .\tools\aggiorna.ps1 -GameDir "D:\Games\VODKA"   # cambia cartella del gioco (viene ricordata)
 
   La cartella del gioco scelta viene salvata in tools\cartella-gioco.txt (non finisce su git).
-  Chiudi il gioco prima di aggiornare: Windows blocca dxgi.dll mentre e' in uso.
+  Chiudi il gioco prima di aggiornare: Windows blocca version.dll mentre e' in uso.
 #>
 param(
     [string]$GameDir = "",
@@ -30,7 +30,8 @@ Push-Location $root
 try {
     # cargo scrive i progressi su stderr: non e' un errore.
     $ErrorActionPreference = 'Continue'
-    cargo build --release
+    if ($Anteprima) { cargo build --release --bin kirito-preview }
+    else { cargo build --release -p kirito-menu-proxy --no-default-features --features proxy-version --target-dir target\version }
     $ErrorActionPreference = 'Stop'
     if ($LASTEXITCODE -ne 0) { throw "Compilazione fallita: guarda gli errori sopra." }
 } finally {
@@ -47,27 +48,27 @@ if (-not $GameDir -and (Test-Path $memo)) { $GameDir = (Get-Content $memo -Raw).
 if (-not $GameDir -or -not (Test-Path -LiteralPath $GameDir -PathType Container)) {
     Add-Type -AssemblyName System.Windows.Forms
     $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
-    $dlg.Description = "Scegli la cartella del gioco (quella con l'.exe e il dxgi.dll di KIRITO)"
+    $dlg.Description = "Scegli la cartella del gioco (quella con l'.exe e il version.dll di KIRITO)"
     if ($dlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { throw "Nessuna cartella scelta." }
     $GameDir = $dlg.SelectedPath
 }
 Set-Content -LiteralPath $memo -Value $GameDir -Encoding UTF8
 
-$dst = Join-Path $GameDir 'dxgi.dll'
+$dst = Join-Path $GameDir 'version.dll'
 if (Test-Path -LiteralPath $dst) {
-    # Mai sovrascrivere un dxgi.dll che non e' il nostro.
+    # Mai sovrascrivere un version.dll che non e' il nostro.
     $bytes = [System.IO.File]::ReadAllBytes($dst)
     $text = [System.Text.Encoding]::ASCII.GetString($bytes)
     if ($text -notmatch 'Kirito Trainer') {
-        throw "In $GameDir c'e' un dxgi.dll che non e' di KIRITO TRAINER. Installa prima con Install-Kirito.cmd."
+        throw "In $GameDir c'e' un version.dll che non e' di KIRITO TRAINER: non lo tocco."
     }
 }
 
 Write-Host "== Copio in $GameDir" -ForegroundColor Magenta
 try {
-    Copy-Item (Join-Path $root 'target\release\dxgi.dll') $dst -Force
+    Copy-Item (Join-Path $root 'target\version\release\dxgi.dll') $dst -Force
 } catch {
-    throw "Non riesco a sostituire dxgi.dll: chiudi il gioco e il launcher, poi rilancia."
+    throw "Non riesco a sostituire version.dll: chiudi il gioco, poi rilancia."
 }
 $lang = Join-Path $GameDir 'kiritoStuff\languages'
 if (Test-Path -LiteralPath $lang) {

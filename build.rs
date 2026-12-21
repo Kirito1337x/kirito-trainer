@@ -375,7 +375,8 @@ fn emit_embedded_names(out_dir: &PathBuf) {
     .expect("write empty embedded_names_gen.rs");
 }
 
-fn emit_preview_version_res(out_dir: &PathBuf) {
+/// Dati di versione (nome, descrizione, versione) di un eseguibile, passati al linker solo per quel binario.
+fn emit_version_res(out_dir: &std::path::Path, bin: &str, description: &str, file_name: &str) {
     println!("cargo:rerun-if-env-changed=CARGO_PKG_VERSION");
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     let target_env = env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
@@ -452,11 +453,11 @@ fn emit_preview_version_res(out_dir: &PathBuf) {
 
     let strings = vec![
         str_entry("CompanyName", "Kirito Trainer"),
-        str_entry("FileDescription", "Kirito Trainer Desktop Preview"),
+        str_entry("FileDescription", description),
         str_entry("FileVersion", &ver_str),
-        str_entry("InternalName", "kirito-preview"),
+        str_entry("InternalName", bin),
         str_entry("LegalCopyright", "Kirito Trainer"),
-        str_entry("OriginalFilename", "kirito-preview.exe"),
+        str_entry("OriginalFilename", file_name),
         str_entry("ProductName", "Kirito Trainer"),
         str_entry("ProductVersion", &ver_str),
     ];
@@ -492,89 +493,12 @@ fn emit_preview_version_res(out_dir: &PathBuf) {
     res.extend_from_slice(&blob);
     pad4(&mut res);
 
-    let res_path = out_dir.join("kirito_preview_version.res");
-    fs::write(&res_path, res).expect("write kirito_preview_version.res");
+    let res_path = out_dir.join(format!("{bin}_version.res"));
+    fs::write(&res_path, res).expect("write version .res");
     println!(
-        "cargo:rustc-link-arg-bin=kirito-preview={}",
+        "cargo:rustc-link-arg-bin={bin}={}",
         res_path.display()
     );
-}
-
-/// Icona di `kirito-installer.exe`: impacchetta `assets/kirito/installer.ico` (immagini PNG) in un `.res`
-/// con RT_ICON + RT_GROUP_ICON (id 1) e lo passa al linker solo per quel binario.
-fn emit_installer_icon_res(out_dir: &std::path::Path) {
-    fn push_u16(buf: &mut Vec<u8>, v: u16) {
-        buf.extend_from_slice(&v.to_le_bytes());
-    }
-    fn push_u32(buf: &mut Vec<u8>, v: u32) {
-        buf.extend_from_slice(&v.to_le_bytes());
-    }
-    fn pad4(buf: &mut Vec<u8>) {
-        while buf.len() % 4 != 0 {
-            buf.push(0);
-        }
-    }
-    fn header(res: &mut Vec<u8>, size: usize, rtype: u16, id: u16) {
-        push_u32(res, size as u32);
-        push_u32(res, 32);
-        for v in [0xFFFFu16, rtype, 0xFFFF, id] {
-            push_u16(res, v);
-        }
-        push_u32(res, 0);
-        push_u16(res, 0x1010);
-        push_u16(res, 0x0409);
-        push_u32(res, 0);
-        push_u32(res, 0);
-    }
-    let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
-    let ico_path = manifest.join("assets").join("kirito").join("installer.ico");
-    println!("cargo:rerun-if-changed={}", ico_path.display());
-    if env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default() != "msvc" {
-        return;
-    }
-    let Ok(ico) = fs::read(&ico_path) else {
-        return;
-    };
-    if ico.len() < 6 || ico[2] != 1 {
-        return;
-    }
-    let count = u16::from_le_bytes([ico[4], ico[5]]) as usize;
-    let mut res = Vec::new();
-    // intestazione vuota obbligatoria dei file .res
-    push_u32(&mut res, 0);
-    push_u32(&mut res, 32);
-    for v in [0xFFFFu16, 0, 0xFFFF, 0] {
-        push_u16(&mut res, v);
-    }
-    for _ in 0..4 {
-        push_u32(&mut res, 0);
-    }
-    let mut group = Vec::new();
-    push_u16(&mut group, 0);
-    push_u16(&mut group, 1);
-    push_u16(&mut group, count as u16);
-    for i in 0..count {
-        let e = 6 + 16 * i;
-        if e + 16 > ico.len() {
-            return;
-        }
-        let size = u32::from_le_bytes([ico[e + 8], ico[e + 9], ico[e + 10], ico[e + 11]]) as usize;
-        let off = u32::from_le_bytes([ico[e + 12], ico[e + 13], ico[e + 14], ico[e + 15]]) as usize;
-        if off + size > ico.len() {
-            return;
-        }
-        header(&mut res, size, 3, (i + 1) as u16);
-        res.extend_from_slice(&ico[off..off + size]);
-        pad4(&mut res);
-        group.extend_from_slice(&ico[e..e + 12]);
-        push_u16(&mut group, (i + 1) as u16);
-    }
-    header(&mut res, group.len(), 14, 1);
-    res.extend_from_slice(&group);
-    pad4(&mut res);
-    let res_path = out_dir.join("kirito_installer_icon.res");
-    fs::write(&res_path, res).expect("write kirito_installer_icon.res");
-    println!("cargo:rustc-link-arg-bin=kirito-installer={}", res_path.display());
 }
 
 fn main() {
@@ -582,8 +506,7 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
 
     let out_dir = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR set by cargo"));
-    emit_preview_version_res(&out_dir);
-    emit_installer_icon_res(&out_dir);
+    emit_version_res(&out_dir, "kirito-preview", "Kirito Trainer Desktop Preview", "kirito-preview.exe");
     emit_embedded_names(&out_dir);
 
     let dst = out_dir.join("embedded_rvas_gen.rs");
